@@ -1,0 +1,254 @@
+section[hidden],
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- picker */
+#picker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3vh 3vh 3vh 16vh;
+}
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 28vh);
+  grid-auto-rows: 28vh;
+  gap: 3vh;
+}
+.pick {
+  position: relative;
+  border-radius: 3.5vh;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 1vh 0 rgba(35, 64, 92, 0.18);
+  border: 0.8vh solid #fff;
+  transition: transform 0.15s;
+}
+.pick:active {
+  transform: scale(0.92);
+}
+.pick .star {
+  position: absolute;
+  right: -1.5vh;
+  top: -1.5vh;
+  font-size: 6vh;
+  filter: drop-shadow(0 0.4vh 0.2vh rgba(0, 0, 0, 0.2));
+}
+
+/* ---------- play */
+#play {
+  position: absolute;
+  inset: 0;
+}
+#board {
+  position: absolute;
+  border-radius: 2.5vh;
+  background: #fff;
+  box-shadow:
+    0 1.2vh 0 rgba(35, 64, 92, 0.15),
+    inset 0 0 0 0.5vh #fff;
+  overflow: visible;
+}
+#ghost {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.5vh;
+  background-size: cover;
+  opacity: 0.22;
+  filter: grayscale(0.3);
+}
+#cells {
+  position: absolute;
+  inset: 0;
+}
+.cell {
+  position: absolute;
+  border: 0.35vh dashed rgba(35, 64, 92, 0.25);
+  border-radius: 1.2vh;
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.cell.glow {
+  background: rgba(255, 214, 64, 0.45);
+  box-shadow:
+    0 0 0 0.6vh #ffd640,
+    0 0 4vh #ffd640;
+  border-color: transparent;
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  from {
+    box-shadow:
+      0 0 0 0.4vh #ffd640,
+      0 0 2vh #ffd640;
+  }
+  to {
+    box-shadow:
+      0 0 0 1vh #ffd640,
+      0 0 6vh #ffd640;
+  }
+}
+#full {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.5vh;
+  background-size: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+#full.show {
+  opacity: 1;
+  animation: joy 1.2s ease-in-out 0.2s 2;
+}
+@keyframes joy {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  25% {
+    transform: scale(1.05) rotate(-2deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(2deg);
+  }
+}
+
+.piece {
+  position: absolute;
+  border-radius: 1.2vh;
+  background-repeat: no-repeat;
+  box-shadow: 0 0.8vh 1.6vh rgba(35, 64, 92, 0.35);
+  border: 0.4vh solid #fff;
+  transition:
+    left 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    top 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    transform 0.25s;
+  will-change: left, top, transform;
+  touch-action: none;
+}
+.piece.drag {
+  transition: transform 0.15s;
+  box-shadow: 0 2vh 3vh rgba(35, 64, 92, 0.4);
+}
+.piece.placed {
+  box-shadow: none;
+  border-color: transparent;
+  border-radius: 0;
+  z-index: 1 !important;
+  transition:
+    left 0.2s,
+    top 0.2s,
+    transform 0.2s,
+    border-color 0.3s;
+}
+.piece.wiggle {
+  animation: wiggle 0.5s ease-in-out 2;
+}
+@keyframes wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -8deg;
+  }
+  75% {
+    rotate: 8deg;
+  }
+}
+
+#hand,
+#tapHint {
+  position: absolute;
+  font-size: 11vh;
+  pointer-events: none;
+  z-index: 900;
+  opacity: 0;
+  filter: drop-shadow(0 0.6vh 0.4vh rgba(0, 0, 0, 0.25));
+}
+#hand.on {
+  opacity: 1;
+  transition:
+    left 1.3s ease-in-out,
+    top 1.3s ease-in-out,
+    opacity 0.3s;
+}
+#tapHint.on {
+  opacity: 1;
+  animation: tap 1s ease-in-out infinite;
+}
+@keyframes tap {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2vh) scale(1.1);
+  }
+}
+
+#winBar {
+  position: absolute;
+  right: 4vh;
+  bottom: 4vh;
+  display: flex;
+  flex-direction: column;
+  gap: 3vh;
+  z-index: 950;
+}
+.big-btn {
+  width: 20vh;
+  height: 20vh;
+  border-radius: 50%;
+  background: #4cc46a;
+  color: #fff;
+  font-size: 11vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1.2vh 0 #2f8f48;
+  animation: breathe 1.2s ease-in-out infinite alternate;
+}
+.big-btn.small {
+  width: 13vh;
+  height: 13vh;
+  font-size: 7vh;
+  background: #6aa8e8;
+  box-shadow: 0 1vh 0 #3d78b5;
+  animation: none;
+  align-self: center;
+}
+.big-btn:active {
+  transform: scale(0.9);
+}
+@keyframes breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.spark {
+  position: absolute;
+  pointer-events: none;
+  z-index: 960;
+  font-size: 7vh;
+  animation: fly 1.6s ease-out forwards;
+}
+@keyframes fly {
+  from {
+    transform: translate(0, 0) scale(0.4) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--rot));
+    opacity: 0;
+  }
+}

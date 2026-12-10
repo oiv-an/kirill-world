@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>Картинки</title>
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="stylesheet" href="pictures.css" />
+  </head>
+  <body>
+    <div class="home-btn" id="homeBtn">🏠</div>
+
+    <section id="themes">
+      <div class="theme-grid" id="themeGrid"></div>
+    </section>
+
+    <section id="viewer" hidden>
+      <div class="title-bar">
+        <div class="name" id="name"></div>
+        <div class="say" id="say"></div>
+      </div>
+      <div class="count" id="count"></div>
+      <div class="stage" id="stage">
+        <img id="pic" alt="" />
+      </div>
+      <div class="arrow left" id="prev">❮</div>
+      <div class="arrow right" id="next">❯</div>
+    </section>
+
+    <script src="/catalog.js"></script>
+    <script src="/kw.js"></script>
+    <script src="pictures.js"></script>
+  </body>
+</html>

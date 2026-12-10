@@ -1,0 +1,25 @@
+# Секреты - никогда не коммитить
+.env
+.env.*
+*.key
+
+# Сгенерированные картинки (большие файлы)
+public/img/**/*.png
+.tools/
+tablet-check.png
+
+# Системное
+.DS_Store
+node_modules/
+
+# Локальные задания и исходники запросов
+storage/
+
+# Android: сборки и локальные пути
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# Remote control token for the tablet game server
+.kw-token

@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KidTube — control panel</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>KidTube</h1>
+      <button
+        id="appToggle"
+        class="app-toggle"
+        title="Open KidTube on the tablet screen or minimize it"
+      >
+        📱 Open on tablet
+      </button>
+      <button
+        id="appShutdown"
+        class="app-toggle danger"
+        title="Completely close KidTube, including the player, floating controls and background server. Reopen it manually on the tablet."
+      >
+        ⏻ Full shutdown
+      </button>
+      <span id="shutdownStatus" class="hint" role="status" hidden></span>
+      <button
+        id="modeToggle"
+        class="app-toggle"
+        title="Music playing: switches to the last video. Video or stopped: starts the last music playlist."
+      >
+        ♫ Play music
+      </button>
+      <a
+        href="/api/backup/download"
+        class="app-toggle"
+        download
+        title="Download a copy of the whole collection (videos, sources, playlists) to this computer"
+      >
+        💾 Download backup
+      </a>
+      <button
+        id="touchToggle"
+        class="app-toggle"
+        disabled
+        title="Locks touches inside KidTube for 1 minute without stopping the video. Releases by itself after a minute, here, or by holding the bottom-right corner for 5 seconds + PIN."
+      >
+        🔒 Lock touches
+      </button>
+      <button
+        id="globalTouchToggle"
+        class="app-toggle"
+        disabled
+        title="Intercepts touches on top of games. System gestures are not blocked. Releases after 60 seconds without a panel connection."
+      >
+        Disable touches in all apps
+      </button>
+      <span id="globalTouchHint" class="hint" role="status"></span>
+      <div class="tablet-status" aria-label="Tablet status">
+        <div class="tablet-connection">
+          <span class="dot" id="tabletDot"></span>
+          <span id="tabletText">tablet not connected</span>
+        </div>
+        <div id="batteryStatus" class="battery-status" role="status">
+          🔋 Battery: loading…
+        </div>
+      </div>
+    </header>
+
+    <div id="batteryWarning" class="battery-warning" role="alert" hidden></div>
+
+    <!-- What the child is watching right now, visible on all tabs -->
+    <div class="now-bar" id="nowBar">
+      <a
+        id="nowThumbLink"
+        target="_blank"
+        rel="noopener"
+        title="Open on YouTube"
+      >
+        <img id="nowThumb" alt="" />
+      </a>
+      <div class="now-info">
+        <div class="now-label" id="nowLabel">Now watching</div>
+        <a id="nowTitle" class="now-title" target="_blank" rel="noopener">—</a>
+        <div class="now-meta" id="nowMeta"></div>
+        <div
+          id="nowTime"
+          style="font-size: 22px; font-weight: 700; margin-top: 6px"
+          role="timer"
+        >
+          Loading time…
+        </div>
+        <div id="nowDayTime" class="now-day-time" role="status">
+          Today: loading remaining time…
+        </div>
+      </div>
+      <div class="now-actions">
+        <div
+          class="now-seek"
+          role="group"
+          aria-label="Seek the current video or track"
+        >
+          <label for="nowSeek">Playback position</label>
+          <output id="nowSeekTime" for="nowSeek">0:00 / 0:00</output>
+          <button
+            id="nowRestart"
+            type="button"
+            disabled
+            title="Seek the current track or video to 0:00"
+          >
+            ↶ From start
+          </button>
+          <input
+            id="nowSeek"
+            type="range"
+            min="0"
+            max="0"
+            step="1"
+            value="0"
+            disabled
+            aria-valuetext="0:00 of 0:00"
+          />
+        </div>
+        <div class="now-time-controls">
+          <form
+            id="nowSetTime"
+            class="now-time-form"
+            aria-describedby="nowSetHint"
+          >
+            <label for="nowMinutes">Minutes left:</label>
+            <input
+              id="nowMinutes"
+              type="number"
+              min="1"
+              max="600"
+              step="1"
+              value="10"
+              required
+              style="width: 85px"
+            />
+            <button
+              type="submit"
+              class="primary"
+              title="Replace the current session remainder, do not add"
+            >
+              Set
+            </button>
+            <span class="hint" id="nowSetHint"
+              >Final remainder, without the child +10 minutes. The daily limit
+              is kept.</span
+            >
+          </form>
+          <form
+            id="nowAddTime"
+            class="now-time-form"
+            aria-describedby="nowAddHint"
+          >
+            <label for="nowAddMinutes">Add minutes:</label>
+            <input
+              id="nowAddMinutes"
+              type="number"
+              min="1"
+              max="600"
+              step="1"
+              value="15"
+              required
+              style="width: 85px"
+            />
+            <button
+              id="nowAdd15"
+              type="submit"
+              class="primary"
+              title="Add the entered minutes to the current remainder and continue, even beyond the daily limit"
+            >
+              Add and continue
+            </button>
+            <span class="hint" id="nowAddHint"
+              >Adds time and continues watching, even beyond the daily
+              limit.</span
+            >
+          </form>
+        </div>
+        <div class="now-playback" role="group" aria-label="Playback">
+          <button id="nowToggle" class="primary">⏸ Pause</button>
+          <button id="nowStop">⏹ Stop</button>
+          <div class="now-volume volume-row">
+            <label for="nowVolume">🔊 Video volume</label>
+            <input
+              type="range"
+              id="nowVolume"
+              min="0"
+              max="100"
+              value="100"
+              disabled
+            />
+            <output id="nowVolumeValue" for="nowVolume">100%</output>
+          </div>
+        </div>
+        <div
+          class="now-restrictions"
+          role="group"
+          aria-label="Video restrictions"
+        >
+          <button
+            id="nowHide"
+            title="The child will finish this video but cannot pick it again"
+          >
+            🙈 Don't show again
+          </button>
+          <button
+            class="danger"
+            id="nowBlock"
+            title="Stop and never show again"
+          >
+            🚫 Remove completely
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button data-view="sources" class="active">Sources</button>
+      <button data-view="offline">⬇ Offline</button>
+      <button data-view="playlists">Playlists</button>
+      <button data-view="watched">Watched</button>
+      <button data-view="pending">
+        Pending approval<span class="badge" id="pendingBadge" hidden>0</span>
+      </button>
+      <button data-view="videos">All videos</button>
+      <button data-view="problems">
+        Problems<span class="badge" id="problemsBadge" hidden>0</span>
+      </button>
+      <button data-view="remote">Remote</button>
+      <button data-view="history">Watch statistics</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+
+    <main>
+      <!-- Sources -->
+      <section class="view active" id="view-sources">
+        <div class="add-form">
+          <div class="add-row">
+            <input
+              type="text"
+              id="urlInput"
+              placeholder="Channel, playlist or video link"
+            />
+            <input
+              type="text"
+              id="categoryInput"
+              placeholder="Category"
+              style="width: 150px"
+            />
+            <select id="moderationInput" title="Moderation mode">
+              <option value="auto">New: straight to child</option>
+              <option value="review">New: needs approval</option>
+            </select>
+            <select id="limitInput" title="How many videos to take">
+              <option value="0">All videos</option>
+              <option value="25">Latest 25</option>
+              <option value="50">Latest 50</option>
+              <option value="100">Latest 100</option>
+            </select>
+            <button class="primary" id="addBtn">Add</button>
+          </div>
+          <div class="hint">
+            Channels and playlists are refreshed with the "Refresh" button: new
+            episodes appear for the child after a refresh. "Needs approval" mode
+            holds them until you review them.
+          </div>
+          <div class="message" id="addMessage"></div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 16px">
+          <button id="refreshAllBtn">Refresh all sources</button>
+        </div>
+
+        <p class="hint">
+          Disable unwanted sources with the button in the list, without deleting
+          videos. Their videos disappear from the feed, random mode and
+          playlists, including copies in other sources. The child finishes the
+          current video. A source can be restored with "Enable"; video
+          moderation is kept. "Batch" is the number of videos available at once
+          (1–1000). The next batch opens after the current one is watched.
+          Watched videos go to a separate list and are not repeated
+          automatically.
+        </p>
+        <div class="message" id="sourcesMessage" role="alert"></div>
+        <div class="source-list" id="sourceList"></div>
+
+        <!-- Single source card: opens on source click -->
+        <div class="source-detail" id="sourceDetail" hidden>
+          <div class="sd-head">
+            <button id="sdBack">← All sources</button>
+            <img id="sdThumb" alt="" />
+            <div class="sd-info">
+              <div class="sd-title" id="sdTitle"></div>
+              <div class="source-meta" id="sdMeta"></div>
+            </div>
+            <div class="sd-actions">
+              <button class="primary" id="sdPlay">▶ Play for child</button>
+              <a id="sdYoutube" target="_blank" rel="noopener"
+                ><button>YouTube ↗</button></a
+              >
+              <button class="danger" id="sdBlock">🚫 Block source</button>
+            </div>
+          </div>
+          <div class="message" id="sdMessage"></div>
+          <div class="video-grid" id="sdGrid"></div>
+        </div>
+      </section>
+
+      <!-- Parent playlists -->
+      <section class="view" id="view-playlists">
+        <div class="add-row">
+          <label
+            for="feedMode"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              font-weight: 700;
+            "
+          >
+            <input
+              type="checkbox"
+              id="feedMode"
+              style="width: 20px; height: 20px; flex: none"
+            />
+            Random: all available videos
+          </label>
+        </div>
+        <p class="hint" id="feedModeHint">
+          Selected playlists are shown to the child.
+        </p>
+        <div class="pl-layout">
+          <aside class="pl-sidebar">
+            <div class="add-row">
+              <input type="text" id="plNewTitle" placeholder="Playlist name" />
+              <select id="plNewKind" aria-label="New playlist type">
+                <option value="video">Video</option>
+                <option value="music">♫ Music</option>
+              </select>
+              <button class="primary" id="plCreate">Create</button>
+            </div>
+            <div class="hint">
+              Checkbox: show to the child now. No checkboxes: the whole video
+              catalog. Music is always hidden from the child and does not use
+              time; it is started only here. Reorder by dragging.
+            </div>
+            <div class="pl-list" id="plList"></div>
+          </aside>
+          <div class="pl-main" id="plMain">
+            <div class="empty">Select or create a playlist</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Offline cartoons: downloaded on the Mac, stored on the tablet -->
+      <section class="view" id="view-offline">
+        <div id="offWorker" class="off-worker">Loading…</div>
+        <div class="add-form">
+          <div class="add-row">
+            <input
+              type="text"
+              id="offUrl"
+              placeholder="YouTube video or playlist link"
+            />
+            <button class="primary" id="offAddBtn">⬇ Download</button>
+          </div>
+          <div class="hint">
+            The Mac downloads the video (up to 720p) and uploads it to the
+            tablet. Downloaded videos appear first in the child feed as "📥
+            Offline cartoons" and play without internet. You can also press "⬇
+            Offline" on any video in other tabs.
+          </div>
+          <div class="message" id="offMessage"></div>
+        </div>
+        <h3>
+          Queue
+          <button class="small" id="offClearDone">Clear finished</button>
+        </h3>
+        <div id="offQueue" class="off-list"></div>
+        <h3>On the tablet <span class="hint" id="offCount"></span></h3>
+        <div class="hint" id="offFree"></div>
+        <div id="offVideos" class="off-list"></div>
+      </section>
+
+      <section class="view" id="view-watched">
+        <p class="hint">
+          At least 90% of the unique seconds were watched. These videos are no
+          longer shown to the child, including random mode and other playlists.
+          Only a parent can return a video; blocks and moderation are kept.
+        </p>
+        <div class="video-grid" id="watchedGrid"></div>
+        <button id="watchedMore" hidden>Show more</button>
+      </section>
+
+      <!-- Pending approval -->
+      <section class="view" id="view-pending">
+        <div style="display: flex; gap: 10px; margin-bottom: 16px">
+          <button class="primary" id="approveAllBtn">Approve all</button>
+        </div>
+        <div class="video-grid" id="pendingGrid"></div>
+      </section>
+
+      <!-- All videos -->
+      <section class="view" id="view-videos">
+        <div class="filters">
+          <input type="search" id="videoSearch" placeholder="Search by title" />
+          <select id="videoStatusFilter">
+            <option value="">All statuses</option>
+            <option value="approved">Approved</option>
+            <option value="pending">Pending approval</option>
+            <option value="blocked">Hidden</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+          <select id="videoSourceFilter">
+            <option value="">All sources</option>
+          </select>
+        </div>
+        <div class="video-grid" id="videoGrid"></div>
+      </section>
+
+      <!-- Problems -->
+      <section class="view" id="view-problems">
+        <div class="hint" style="margin-bottom: 16px">
+          Videos that will not play for the child: the rights holder disabled
+          embedding, or the author deleted the video.
+        </div>
+        <div class="video-grid" id="problemsGrid"></div>
+      </section>
+
+      <!-- Remote -->
+      <section class="view" id="view-remote">
+        <div class="session-box">
+          <h3>Watch time</h3>
+          <div class="session-state" id="sessionState">session not started</div>
+          <div class="controls">
+            <label style="color: var(--muted); font-size: 13px">
+              Duration, min
+              <input
+                type="number"
+                id="sessionMinutes"
+                min="1"
+                max="240"
+                value="30"
+                style="width: 70px"
+              />
+            </label>
+            <button class="primary" id="sessionStart">Start session</button>
+            <button id="sessionExtend">+15 minutes</button>
+            <button class="danger" id="sessionStop">End</button>
+          </div>
+          <div class="hint">
+            Without a session the child sees "Cartoons are off". The child sees
+            the remaining time; warnings at 15, 10 and 5 minutes.
+          </div>
+
+          <h3 style="margin-top: 18px">Daily limit</h3>
+          <div class="session-state" id="dayState">—</div>
+          <div class="day-bar">
+            <div class="day-bar-fill" id="dayBarFill"></div>
+          </div>
+          <div class="controls">
+            <label style="color: var(--muted); font-size: 13px">
+              Daily budget, min
+              <input
+                type="number"
+                id="dayLimitInput"
+                min="1"
+                max="1440"
+                step="5"
+                value="0"
+                style="width: 70px"
+              />
+            </label>
+            <button id="dayPlus15" class="primary">+15 min today</button>
+            <button id="dayPlus30">+30 min today</button>
+            <button id="dayMinus15">−15 min</button>
+            <button id="dayReset" class="danger">Reset today</button>
+          </div>
+          <div class="hint">
+            Usage of the whole tablet is counted, except playing music. A parent
+            addition always works, raising the daily budget if needed. After the
+            session touches stay locked until the parent decides.
+          </div>
+        </div>
+
+        <div class="remote">
+          <div class="now-playing">
+            <h3>Now on the tablet</h3>
+            <div class="np-title" id="npTitle">—</div>
+            <div class="np-meta" id="npMeta">tablet not connected</div>
+            <div class="progress">
+              <div class="progress-bar" id="npProgress"></div>
+            </div>
+
+            <div class="controls">
+              <button id="ctlPause">Pause</button>
+              <button id="ctlResume">Resume</button>
+              <button id="ctlPrev">Previous</button>
+              <button id="ctlNext">Next</button>
+              <button id="ctlStop">Stop</button>
+              <button id="ctlFeed">Show feed</button>
+              <button id="ctlGames">🎮 Open games</button>
+            </div>
+
+            <div class="volume-row">
+              <span style="color: var(--muted); font-size: 13px">Volume</span>
+              <input
+                type="range"
+                id="ctlVolume"
+                min="0"
+                max="100"
+                value="100"
+              />
+              <span id="volumeValue" style="width: 34px">100</span>
+            </div>
+
+            <div class="controls" style="margin-top: 18px">
+              <button class="danger" id="ctlLock">Blank screen</button>
+              <button id="ctlUnlock">Restore screen</button>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <h3>What was watched</h3>
+            <div class="log" id="activityLog">
+              <div style="color: var(--muted)">Empty so far</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" id="view-settings">
+        <div class="add-form" style="max-width: 520px">
+          <div class="field">
+            <label for="sortOrder">Video order in the feed</label>
+            <select id="sortOrder">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first (for series)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="switchLock"
+              >Switch lock after picking a video, seconds (0 = switch
+              anytime)</label
+            >
+            <input
+              type="number"
+              id="switchLock"
+              min="0"
+              max="3600"
+              step="10"
+              value="60"
+            />
+          </div>
+          <h3 style="margin: 18px 0 8px; font-size: 14px">Watch time</h3>
+          <div class="field">
+            <label for="dailyLimit"
+              >Daily budget, minutes (parent can add more)</label
+            >
+            <input
+              type="number"
+              id="dailyLimit"
+              min="1"
+              max="1440"
+              step="5"
+              value="0"
+            />
+            <div class="hint">
+              Shared budget for all apps. Music and a turned-off screen do not
+              use time. A new day resets usage but does not start a session. The
+              parent can add time on the "Remote" tab.
+            </div>
+            <div class="hint" id="settingsDayInfo"></div>
+          </div>
+          <div class="field">
+            <label for="settingsSessionMinutes"
+              >Default session length, minutes</label
+            >
+            <input
+              type="number"
+              id="settingsSessionMinutes"
+              min="1"
+              max="600"
+              step="5"
+              value="30"
+            />
+            <div class="hint">
+              This is what "Start session" on the "Remote" tab grants. Session
+              time stops while paused.
+            </div>
+          </div>
+          <button class="primary" id="saveSettingsBtn">Save</button>
+          <div class="message" id="settingsMessage"></div>
+        </div>
+
+        <div class="add-form" style="max-width: 520px; margin-top: 18px">
+          <h3 style="margin-top: 0; font-size: 14px">Tablet</h3>
+          <div class="hint" id="connectionInfo">Loading...</div>
+        </div>
+      </section>
+      <section class="view" id="view-history">
+        <div class="hist-head">
+          <h2>Watch statistics</h2>
+          <form id="historyFilter" class="hist-filter">
+            <div class="hist-quick">
+              <button type="button" data-history-days="1">Today</button>
+              <button type="button" data-history-days="7">7 days</button>
+              <button type="button" data-history-days="30">30 days</button>
+            </div>
+            <input type="date" id="historyFrom" required />
+            <span class="muted">—</span>
+            <input type="date" id="historyTo" required />
+            <button type="submit" class="primary">Show</button>
+          </form>
+        </div>
+        <div id="historySummary" class="hist-cards"></div>
+        <div class="hist-card">
+          <div class="hist-card-head">
+            <h3 id="historyTotal">By day</h3>
+            <div class="hist-legend">
+              <span><i class="lg-bar"></i>watched</span>
+              <span><i class="lg-limit"></i>daily limit</span>
+            </div>
+          </div>
+          <div id="historyDays" class="hist-days"></div>
+        </div>
+        <div class="hist-grid">
+          <div class="hist-card">
+            <div class="hist-card-head"><h3>Most watched</h3></div>
+            <div class="hist-table-wrap">
+              <table class="hist-table">
+                <thead>
+                  <tr>
+                    <th>Video</th>
+                    <th class="num">Plays</th>
+                    <th class="num">Time</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="historyVideos"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="hist-card">
+            <div class="hist-card-head"><h3>Log</h3></div>
+            <div class="hist-table-wrap">
+              <table class="hist-table">
+                <thead>
+                  <tr>
+                    <th>When</th>
+                    <th>Video</th>
+                    <th class="num">Time</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="historyJournal"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p id="historyError" class="hint" role="status"></p>
+        <p id="historyNote" class="hint">History is stored on the tablet.</p>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+    <script src="/session.js"></script>
+    <script src="/playlists.js"></script>
+    <script src="/history.js"></script>
+    <script src="/offline.js"></script>
+  </body>
+</html>

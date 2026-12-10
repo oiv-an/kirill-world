@@ -1,0 +1,39 @@
+# Secrets and local agent working memory
+AI_INSTRUCTIONS.md
+CURRENT_TASK.md
+game/CURRENT_TASK.md
+.youtube-api-key
+.kw-token
+game/.kw-token
+android/local.properties
+
+# Editor & history
+/.ivol/
+.vscode/
+game/.vscode/
+.lh/
+.recovery/
+.DS_Store
+*.log
+
+# Dependencies & caches
+node_modules/
+tools/node_modules/
+offline-cache/
+game/.tools/
+game/storage/
+
+# Local tablet debugging screenshots
+tablet-*.png
+webview-shot.png
+
+# Android builds
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+game/android/.gradle/
+game/android/build/
+game/android/app/build/
+*.apk
+*.aab

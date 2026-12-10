@@ -1,0 +1,1096 @@
+{
+  "worlds": [
+    {
+      "id": "kitchen",
+      "name": "Кухня",
+      "icon": "🍳",
+      "shelf": "fridge",
+      "color": "#ffedce"
+    },
+    {
+      "id": "build",
+      "name": "Стройка",
+      "icon": "🧰",
+      "shelf": "warehouse",
+      "color": "#ffe2bc"
+    },
+    {
+      "id": "garage",
+      "name": "Гараж",
+      "icon": "🚗",
+      "shelf": "garage",
+      "color": "#dbeaff"
+    },
+    {
+      "id": "garden",
+      "name": "Сад",
+      "icon": "🌻",
+      "shelf": "garden",
+      "color": "#ddf4d5"
+    }
+  ],
+  "items": {
+    "dough": [
+      "🫓",
+      "Лепёшка"
+    ],
+    "tomato": [
+      "🍅",
+      "Помидор"
+    ],
+    "cheese": [
+      "🧀",
+      "Сыр"
+    ],
+    "potato": [
+      "🥔",
+      "Картошка"
+    ],
+    "carrot": [
+      "🥕",
+      "Морковка"
+    ],
+    "broccoli": [
+      "🥦",
+      "Брокколи"
+    ],
+    "leaf": [
+      "🥬",
+      "Салат"
+    ],
+    "cucumber": [
+      "🥒",
+      "Огурец"
+    ],
+    "milk": [
+      "🥛",
+      "Молоко"
+    ],
+    "egg": [
+      "🥚",
+      "Яйцо"
+    ],
+    "flour": [
+      "🌾",
+      "Мука"
+    ],
+    "berry": [
+      "🍓",
+      "Клубника"
+    ],
+    "banana": [
+      "🍌",
+      "Банан"
+    ],
+    "orange": [
+      "🍊",
+      "Апельсин"
+    ],
+    "bread": [
+      "🍞",
+      "Хлеб"
+    ],
+    "wire": [
+      "🧵",
+      "Шнурок"
+    ],
+    "star": [
+      "⭐",
+      "Звёздочка"
+    ],
+    "bolt": [
+      "🔩",
+      "Болтик"
+    ],
+    "board": [
+      "🪵",
+      "Доска"
+    ],
+    "book": [
+      "📕",
+      "Книжка"
+    ],
+    "paint": [
+      "🎨",
+      "Краски"
+    ],
+    "brush": [
+      "🖌️",
+      "Кисточка"
+    ],
+    "tile": [
+      "🟦",
+      "Плитка"
+    ],
+    "roof": [
+      "🔺",
+      "Крыша"
+    ],
+    "window": [
+      "🪟",
+      "Окошко"
+    ],
+    "lamp": [
+      "💡",
+      "Лампочка"
+    ],
+    "cell": [
+      "🔋",
+      "Батарейка"
+    ],
+    "wheel": [
+      "🛞",
+      "Колесо"
+    ],
+    "key": [
+      "🔧",
+      "Ключ"
+    ],
+    "soap": [
+      "🧼",
+      "Мыло"
+    ],
+    "sponge": [
+      "🧽",
+      "Губка"
+    ],
+    "water": [
+      "💧",
+      "Вода"
+    ],
+    "flag": [
+      "🏁",
+      "Флажок"
+    ],
+    "seed": [
+      "🫘",
+      "Семечко"
+    ],
+    "pot": [
+      "🪴",
+      "Горшок"
+    ],
+    "basket": [
+      "🧺",
+      "Корзинка"
+    ],
+    "apple": [
+      "🍎",
+      "Яблоко"
+    ],
+    "pear": [
+      "🍐",
+      "Груша"
+    ]
+  },
+  "stories": [
+    {
+      "world": "kitchen",
+      "id": "pizza",
+      "name": "Пицца",
+      "icon": "🍕",
+      "end": "Пицца готова!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди лепёшку, помидор и сыр.",
+          "items": [
+            "dough",
+            "tomato",
+            "cheese"
+          ],
+          "extra": [
+            "potato",
+            "berry",
+            "milk"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Положи начинку на лепёшку.",
+          "items": [
+            "tomato",
+            "cheese"
+          ],
+          "target": "🫓"
+        },
+        {
+          "type": "wait",
+          "say": "Пицца печётся.",
+          "object": "🍕",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "world": "kitchen",
+      "id": "soup",
+      "name": "Овощной суп",
+      "icon": "🍲",
+      "end": "Можно обедать!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди овощи для супа.",
+          "items": [
+            "carrot",
+            "potato",
+            "broccoli"
+          ],
+          "extra": [
+            "banana",
+            "bread",
+            "cheese"
+          ]
+        },
+        {
+          "type": "tap",
+          "say": "Постучи по морковке: чик-чик!",
+          "object": "🥕",
+          "tool": "🧑‍🍳",
+          "count": 3,
+          "sound": "chop"
+        },
+        {
+          "type": "drop",
+          "say": "Отправь овощи в кастрюлю.",
+          "items": [
+            "carrot",
+            "potato",
+            "broccoli"
+          ],
+          "target": "🍲"
+        },
+        {
+          "type": "stir",
+          "say": "Помешай суп ложкой.",
+          "object": "🍲",
+          "tool": "🥄"
+        }
+      ]
+    },
+    {
+      "world": "kitchen",
+      "id": "salad",
+      "name": "Салат",
+      "icon": "🥗",
+      "end": "Получился хрустящий салат!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди огурец, помидор и салат.",
+          "items": [
+            "cucumber",
+            "tomato",
+            "leaf"
+          ],
+          "extra": [
+            "egg",
+            "cheese",
+            "milk"
+          ]
+        },
+        {
+          "type": "rub",
+          "say": "Смой пузырьки с огурца.",
+          "object": "🥒",
+          "cover": "🫧"
+        },
+        {
+          "type": "drop",
+          "say": "Сложи овощи в миску.",
+          "items": [
+            "cucumber",
+            "tomato",
+            "leaf"
+          ],
+          "target": "🥣"
+        },
+        {
+          "type": "stir",
+          "say": "Перемешай салат.",
+          "object": "🥗",
+          "tool": "🥄"
+        }
+      ]
+    },
+    {
+      "world": "kitchen",
+      "id": "cake",
+      "name": "Торт",
+      "icon": "🎂",
+      "end": "Торт с клубникой готов!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди муку, яйцо и клубнику.",
+          "items": [
+            "flour",
+            "egg",
+            "berry"
+          ],
+          "extra": [
+            "leaf",
+            "broccoli",
+            "tomato"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Положи муку и яйцо в миску.",
+          "items": [
+            "flour",
+            "egg"
+          ],
+          "target": "🥣"
+        },
+        {
+          "type": "stir",
+          "say": "Замеси тесто ложкой.",
+          "object": "🥣",
+          "tool": "🥄"
+        },
+        {
+          "type": "wait",
+          "say": "Корж поднимается.",
+          "object": "🍰",
+          "ms": 1800
+        },
+        {
+          "type": "drop",
+          "say": "Укрась торт клубникой.",
+          "items": [
+            "berry"
+          ],
+          "target": "🎂"
+        }
+      ]
+    },
+    {
+      "world": "kitchen",
+      "id": "pancakes",
+      "name": "Блинчики",
+      "icon": "🥞",
+      "end": "Целая стопка блинчиков!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Возьми молоко, муку и яйцо.",
+          "items": [
+            "milk",
+            "flour",
+            "egg"
+          ],
+          "extra": [
+            "potato",
+            "orange",
+            "berry"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Переложи продукты в миску.",
+          "items": [
+            "milk",
+            "flour",
+            "egg"
+          ],
+          "target": "🥣"
+        },
+        {
+          "type": "stir",
+          "say": "Размешай тесто по кругу.",
+          "object": "🥣",
+          "tool": "🥄"
+        },
+        {
+          "type": "tap",
+          "say": "Коснись блинчика, чтобы перевернуть.",
+          "object": "🥞",
+          "tool": "🍳",
+          "count": 2,
+          "sound": "chop"
+        }
+      ]
+    },
+    {
+      "world": "kitchen",
+      "id": "sandwich",
+      "name": "Бутерброд",
+      "icon": "🥪",
+      "end": "Бутерброд готов!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди хлеб, сыр и огурец.",
+          "items": [
+            "bread",
+            "cheese",
+            "cucumber"
+          ],
+          "extra": [
+            "berry",
+            "potato",
+            "egg"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Положи сыр и огурец на хлеб.",
+          "items": [
+            "cheese",
+            "cucumber"
+          ],
+          "target": "🍞"
+        },
+        {
+          "type": "drop",
+          "say": "Накрой вторым кусочком.",
+          "items": [
+            "bread"
+          ],
+          "target": "🥪"
+        }
+      ]
+    },
+    {
+      "world": "kitchen",
+      "id": "juice",
+      "name": "Апельсиновый сок",
+      "icon": "🍊",
+      "end": "Стакан сока готов!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди апельсин.",
+          "items": [
+            "orange"
+          ],
+          "extra": [
+            "banana",
+            "pear",
+            "milk"
+          ]
+        },
+        {
+          "type": "rub",
+          "say": "Помой апельсин.",
+          "object": "🍊",
+          "cover": "🫧"
+        },
+        {
+          "type": "screw",
+          "say": "Покрути апельсин на соковыжималке.",
+          "object": "🍹",
+          "tool": "🍊"
+        },
+        {
+          "type": "wait",
+          "say": "Сок наполняет стакан.",
+          "object": "🥤",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "world": "kitchen",
+      "id": "omelet",
+      "name": "Омлет",
+      "icon": "🍳",
+      "end": "Омлет готов!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Возьми яйца и молоко.",
+          "items": [
+            "egg",
+            "milk"
+          ],
+          "extra": [
+            "bread",
+            "apple",
+            "cheese"
+          ]
+        },
+        {
+          "type": "tap",
+          "say": "Тук-тук! Раскрой скорлупку.",
+          "object": "🥚",
+          "tool": "🥄",
+          "count": 2,
+          "sound": "chop"
+        },
+        {
+          "type": "stir",
+          "say": "Размешай яйца с молоком.",
+          "object": "🥣",
+          "tool": "🥄"
+        },
+        {
+          "type": "wait",
+          "say": "Омлет подрастает на сковородке.",
+          "object": "🍳",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "world": "build",
+      "id": "toy-light",
+      "name": "Свет для домика",
+      "icon": "🌟",
+      "end": "В игрушечном домике загорелась звезда!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Для макета нужны шнурок, звёздочка и болтик.",
+          "items": [
+            "wire",
+            "star",
+            "bolt"
+          ],
+          "extra": [
+            "brush",
+            "book",
+            "roof"
+          ]
+        },
+        {
+          "type": "trace",
+          "say": "Проведи дорожку в мягкой стенке.",
+          "object": "🏠",
+          "tool": "🪵",
+          "path": [
+            [
+              98,
+              204
+            ],
+            [
+              255,
+              204
+            ],
+            [
+              255,
+              100
+            ],
+            [
+              492,
+              100
+            ]
+          ],
+          "color": "#a97751"
+        },
+        {
+          "type": "trace",
+          "say": "Уложи шнурок по дорожке.",
+          "object": "⭐",
+          "tool": "🧵",
+          "path": [
+            [
+              98,
+              204
+            ],
+            [
+              255,
+              204
+            ],
+            [
+              255,
+              100
+            ],
+            [
+              492,
+              100
+            ]
+          ],
+          "color": "#f08042"
+        },
+        {
+          "type": "drop",
+          "say": "Соедини конец шнурка со звездой.",
+          "items": [
+            "wire"
+          ],
+          "target": "⭐"
+        },
+        {
+          "type": "screw",
+          "say": "Покрути игрушечный болтик.",
+          "object": "🔩",
+          "tool": "🪛"
+        }
+      ]
+    },
+    {
+      "world": "build",
+      "id": "shelf",
+      "name": "Полка для книг",
+      "icon": "📚",
+      "end": "У книжки теперь есть полка!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Возьми доску и болтик.",
+          "items": [
+            "board",
+            "bolt"
+          ],
+          "extra": [
+            "brush",
+            "window",
+            "paint"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Поставь доску у стенки.",
+          "items": [
+            "board"
+          ],
+          "target": "🧱"
+        },
+        {
+          "type": "screw",
+          "say": "Закрути болтик.",
+          "object": "🔩",
+          "tool": "🪛"
+        },
+        {
+          "type": "drop",
+          "say": "Поставь книжку на полку.",
+          "items": [
+            "book"
+          ],
+          "target": "🪵"
+        }
+      ]
+    },
+    {
+      "world": "build",
+      "id": "painting",
+      "name": "Радуга",
+      "icon": "🌈",
+      "end": "Получилась яркая радуга!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди кисточку и краски.",
+          "items": [
+            "brush",
+            "paint"
+          ],
+          "extra": [
+            "key",
+            "bolt",
+            "tile"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Набери краску на кисточку.",
+          "items": [
+            "brush"
+          ],
+          "target": "🎨"
+        },
+        {
+          "type": "trace",
+          "say": "Веди кисточкой по дуге.",
+          "object": "☀️",
+          "tool": "🖌️",
+          "path": [
+            [
+              86,
+              205
+            ],
+            [
+              165,
+              125
+            ],
+            [
+              245,
+              88
+            ],
+            [
+              300,
+              78
+            ],
+            [
+              365,
+              92
+            ],
+            [
+              449,
+              138
+            ],
+            [
+              515,
+              205
+            ]
+          ],
+          "color": "#ee8378"
+        },
+        {
+          "type": "rub",
+          "say": "Сотри облачка с радуги.",
+          "object": "🌈",
+          "cover": "☁️"
+        }
+      ]
+    },
+    {
+      "world": "build",
+      "id": "tiles",
+      "name": "Цветная дорожка",
+      "icon": "🟦",
+      "end": "Можно гулять по дорожке!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди синюю плитку.",
+          "items": [
+            "tile"
+          ],
+          "extra": [
+            "bolt",
+            "roof",
+            "book"
+          ]
+        },
+        {
+          "type": "trace",
+          "say": "Разровняй дорожку.",
+          "object": "🌳",
+          "tool": "🧹",
+          "path": [
+            [
+              95,
+              178
+            ],
+            [
+              240,
+              178
+            ],
+            [
+              355,
+              135
+            ],
+            [
+              495,
+              135
+            ]
+          ],
+          "color": "#d0ad87"
+        },
+        {
+          "type": "drop",
+          "say": "Положи плитки на дорожку.",
+          "items": [
+            "tile",
+            "tile",
+            "tile"
+          ],
+          "target": "🟫"
+        },
+        {
+          "type": "tap",
+          "say": "Прижми плитки ладошкой.",
+          "object": "🟦",
+          "tool": "🖐️",
+          "count": 3,
+          "sound": "chop"
+        }
+      ]
+    },
+    {
+      "world": "build",
+      "id": "lantern",
+      "name": "Фонарик",
+      "icon": "🔦",
+      "end": "Фонарик светит!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди батарейку и лампочку.",
+          "items": [
+            "cell",
+            "lamp"
+          ],
+          "extra": [
+            "tile",
+            "board",
+            "brush"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Положи батарейку в игрушечный фонарик.",
+          "items": [
+            "cell"
+          ],
+          "target": "🔦"
+        },
+        {
+          "type": "screw",
+          "say": "Поверни крышечку.",
+          "object": "🔦",
+          "tool": "🔵"
+        },
+        {
+          "type": "tap",
+          "say": "Нажми кнопку света.",
+          "object": "🔦",
+          "tool": "👆",
+          "count": 1,
+          "sound": "chop"
+        }
+      ]
+    },
+    {
+      "world": "garage",
+      "id": "wheel",
+      "name": "Новое колесо",
+      "icon": "🛞",
+      "end": "Машинка снова на колёсах!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди колесо и ключ.",
+          "items": [
+            "wheel",
+            "key"
+          ],
+          "extra": [
+            "sponge",
+            "soap",
+            "flag"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Подкати колесо к машинке.",
+          "items": [
+            "wheel"
+          ],
+          "target": "🚙"
+        },
+        {
+          "type": "screw",
+          "say": "Поверни ключ вокруг гайки.",
+          "object": "🛞",
+          "tool": "🔧"
+        },
+        {
+          "type": "tap",
+          "say": "Проверим гудок: би-би!",
+          "object": "🚙",
+          "tool": "📣",
+          "count": 2,
+          "sound": "chop"
+        }
+      ]
+    },
+    {
+      "world": "garage",
+      "id": "wash",
+      "name": "Автомойка",
+      "icon": "🚿",
+      "end": "Машинка блестит!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Возьми губку и мыло.",
+          "items": [
+            "sponge",
+            "soap"
+          ],
+          "extra": [
+            "wheel",
+            "key",
+            "flag"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Намыль губку.",
+          "items": [
+            "soap"
+          ],
+          "target": "🧽"
+        },
+        {
+          "type": "rub",
+          "say": "Сотри пузырьки с машинки.",
+          "object": "🚗",
+          "cover": "🫧"
+        },
+        {
+          "type": "wait",
+          "say": "Машинка сохнет на солнышке.",
+          "object": "🚗",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "world": "garage",
+      "id": "station",
+      "name": "Заправка",
+      "icon": "⛽",
+      "end": "Можно ехать дальше!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди флажок для игрушечной станции.",
+          "items": [
+            "flag"
+          ],
+          "extra": [
+            "key",
+            "wheel",
+            "soap"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Поставь флажок у колонки.",
+          "items": [
+            "flag"
+          ],
+          "target": "⛽"
+        },
+        {
+          "type": "trace",
+          "say": "Проведи машинку к колонке.",
+          "object": "⛽",
+          "tool": "🚕",
+          "path": [
+            [
+              90,
+              195
+            ],
+            [
+              240,
+              195
+            ],
+            [
+              325,
+              122
+            ],
+            [
+              495,
+              122
+            ]
+          ],
+          "color": "#66b3ef"
+        },
+        {
+          "type": "tap",
+          "say": "Нажми кнопку игрушечной колонки.",
+          "object": "⛽",
+          "tool": "👆",
+          "count": 1,
+          "sound": "chop"
+        },
+        {
+          "type": "wait",
+          "say": "Бак наполняется.",
+          "object": "🚕",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "world": "garden",
+      "id": "flower",
+      "name": "Первый цветок",
+      "icon": "🌻",
+      "end": "Подсолнух распустился!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Найди семечко, горшок и воду.",
+          "items": [
+            "seed",
+            "pot",
+            "water"
+          ],
+          "extra": [
+            "basket",
+            "apple",
+            "pear"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Посади семечко в горшок.",
+          "items": [
+            "seed"
+          ],
+          "target": "🪴"
+        },
+        {
+          "type": "drop",
+          "say": "Полей землю.",
+          "items": [
+            "water"
+          ],
+          "target": "🌱"
+        },
+        {
+          "type": "wait",
+          "say": "Смотри, растёт подсолнух!",
+          "object": "🌻",
+          "ms": 1800
+        }
+      ]
+    },
+    {
+      "world": "garden",
+      "id": "orchard",
+      "name": "Фруктовый сад",
+      "icon": "🍎",
+      "end": "Корзинка полна фруктов!",
+      "steps": [
+        {
+          "type": "pick",
+          "say": "Возьми воду и корзинку.",
+          "items": [
+            "water",
+            "basket"
+          ],
+          "extra": [
+            "pot",
+            "seed",
+            "sponge"
+          ]
+        },
+        {
+          "type": "drop",
+          "say": "Полей деревце.",
+          "items": [
+            "water"
+          ],
+          "target": "🌳"
+        },
+        {
+          "type": "tap",
+          "say": "Потряси веточку.",
+          "object": "🌳",
+          "tool": "🖐️",
+          "count": 2,
+          "sound": "chop"
+        },
+        {
+          "type": "drop",
+          "say": "Собери яблоко и грушу.",
+          "items": [
+            "apple",
+            "pear"
+          ],
+          "target": "🧺"
+        }
+      ]
+    }
+  ]
+}

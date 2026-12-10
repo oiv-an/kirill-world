@@ -1,0 +1,42 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+body {
+  background: linear-gradient(180deg, #dff1ff 0%, #fef6e4 100%);
+  font-family: "Nunito", "Comic Sans MS", system-ui, sans-serif;
+  color: #23405c;
+}
+img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.home-btn {
+  position: fixed;
+  left: 2vh;
+  top: 2vh;
+  width: 11vh;
+  height: 11vh;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.8vh 0 rgba(35, 64, 92, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6vh;
+  z-index: 50;
+}
+.home-btn:active {
+  transform: scale(0.9);
+}

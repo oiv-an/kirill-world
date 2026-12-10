@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Мир Кирилла</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="img/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="img/icon.svg" />
+    <meta name="theme-color" content="#e8f4fd" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="home-screen" class="screen active">
+        <h1 class="home-title">Что посмотрим?</h1>
+        <!-- Карточки тем создаются из каталога в app.js -->
+        <div class="collections"></div>
+      </div>
+      <!-- Общий просмотр коллекций -->
+      <div id="machine-screen" class="screen">
+        <div class="stage" id="stage">
+          <div class="frame" id="frame">
+            <img id="machine-img" class="machine-img" alt="" />
+            <div class="markers" id="markers"></div>
+          </div>
+        </div>
+
+        <button class="nav nav-prev" id="btn-prev" aria-label="Назад">
+          <svg viewBox="0 0 100 100">
+            <path
+              d="M62 18 L30 50 L62 82"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button class="nav nav-next" id="btn-next" aria-label="Вперёд">
+          <svg viewBox="0 0 100 100">
+            <path
+              d="M38 18 L70 50 L38 82"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+
+        <button class="home-btn" id="btn-home" aria-label="Выбрать коллекцию">
+          ⌂
+        </button>
+        <div class="title-bar" id="title-bar"></div>
+        <div class="dots" id="dots"></div>
+      </div>
+
+      <!-- Экран детали -->
+      <div id="part-screen" class="screen">
+        <div class="stage">
+          <div class="frame">
+            <img id="part-img" class="machine-img" alt="" />
+            <!-- Точка следующего шага погружения -->
+            <div class="markers" id="part-markers"></div>
+          </div>
+        </div>
+        <button class="back-btn" id="btn-back" aria-label="Назад">
+          <svg viewBox="0 0 100 100">
+            <path
+              d="M62 18 L30 50 L62 82"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <div class="title-bar" id="part-title"></div>
+      </div>
+    </div>
+
+    <script src="catalog.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

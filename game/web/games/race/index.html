@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>Гонки</title>
+    <link rel="stylesheet" href="/common.css" />
+    <style>
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: block;
+      }
+      #stars {
+        position: fixed;
+        top: 2vh;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 7vh;
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 0.5vh 0 rgba(0, 0, 0, 0.25);
+        z-index: 20;
+        pointer-events: none;
+      }
+      #horn {
+        position: fixed;
+        right: 3vh;
+        bottom: 3vh;
+        width: 18vh;
+        height: 18vh;
+        border-radius: 50%;
+        background: #ffcc33;
+        box-shadow: 0 1.2vh 0 #d19a00;
+        font-size: 10vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+      }
+      #horn:active {
+        transform: translateY(0.8vh);
+        box-shadow: 0 0.4vh 0 #d19a00;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div class="home-btn" id="homeBtn">🏠</div>
+    <div id="stars">⭐ 0</div>
+    <div id="horn">📯</div>
+    <script src="/kw.js"></script>
+    <script src="race.js"></script>
+  </body>
+</html>

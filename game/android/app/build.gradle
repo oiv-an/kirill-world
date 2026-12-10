@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application' version '9.3.0'
+}
+
+// Remote-control token shared with tools/kw.mjs (file .kw-token in project root, not in Git).
+def tokenFile = file('../../.kw-token')
+def kwToken = tokenFile.exists() ? tokenFile.text.trim() : ''
+// Monotonic version so every build can be installed over the previous one (also via /api/apk).
+def buildMinute = (int) (System.currentTimeMillis() / 60000L)
+
+android {
+    namespace 'ru.ivol.kirillworld'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ru.ivol.kirillworld'
+        minSdk 26
+        targetSdk 34
+        versionCode buildMinute
+        versionName '2.0'
+        buildConfigField 'String', 'KW_TOKEN', "\"${kwToken}\""
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('gameAssets')]
+}
+
+// APK assets: picture collection from public/ (root) + web games from web/ (assets/web).
+tasks.register('prepareGameAssets', Sync) {
+    from('../../public') {
+        exclude 'index.html', 'app.js', 'style.css', 'manifest.json'
+    }
+    from('../../web') {
+        into 'web'
+    }
+    into(layout.buildDirectory.dir('gameAssets'))
+    exclude '**/.DS_Store'
+}
+tasks.named('preBuild').configure { dependsOn 'prepareGameAssets' }

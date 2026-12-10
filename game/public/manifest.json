@@ -1,0 +1,17 @@
+{
+  "name": "Стройка",
+  "short_name": "Стройка",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#e8f4fd",
+  "theme_color": "#e8f4fd",
+  "icons": [
+    {
+      "src": "img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

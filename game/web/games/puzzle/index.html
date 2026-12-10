@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>Пазлы</title>
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="stylesheet" href="puzzle.css" />
+  </head>
+  <body>
+    <div class="home-btn" id="homeBtn">🏠</div>
+
+    <!-- Picture picker -->
+    <section id="picker">
+      <div class="pick-grid" id="pickGrid"></div>
+    </section>
+
+    <!-- Puzzle -->
+    <section id="play" hidden>
+      <div id="board">
+        <div id="ghost"></div>
+        <div id="cells"></div>
+        <div id="full"></div>
+      </div>
+      <div id="pieces"></div>
+      <div id="hand">👆</div>
+      <div id="tapHint">👆</div>
+      <div id="winBar" hidden>
+        <div class="big-btn" id="nextBtn">▶</div>
+        <div class="big-btn small" id="listBtn">▦</div>
+      </div>
+    </section>
+
+    <script src="/kw.js"></script>
+    <script src="puzzle.js"></script>
+  </body>
+</html>

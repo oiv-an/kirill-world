@@ -1,0 +1,21 @@
+{
+  "grid": 3,
+  "hintDelay": 7,
+  "snap": 0.55,
+  "glowOnDrag": true,
+  "trayScale": 0.85,
+  "pics": [
+    { "id": "excavator", "say": "Экскаватор" },
+    { "id": "firetruck", "say": "Пожарная машина" },
+    { "id": "train", "say": "Паровоз" },
+    { "id": "tractor", "say": "Трактор" },
+    { "id": "bus", "say": "Автобус" },
+    { "id": "airplane", "say": "Самолёт" },
+    { "id": "rocket", "say": "Ракета" },
+    { "id": "bear", "say": "Мишка" },
+    { "id": "cat", "say": "Котёнок" },
+    { "id": "puppy", "say": "Собачка" },
+    { "id": "dino", "say": "Динозавр" },
+    { "id": "fish", "say": "Рыбка" }
+  ]
+}

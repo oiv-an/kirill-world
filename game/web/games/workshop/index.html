@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>Мастерская</title>
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="stylesheet" href="workshop.css" />
+  </head>
+  <body>
+    <div class="home-btn" id="homeBtn">🏠</div>
+
+    <!-- Scenario picker by worlds -->
+    <section id="picker">
+      <div class="worlds-bar" id="worldsBar"></div>
+      <div class="scenarios-grid" id="scenariosGrid"></div>
+    </section>
+
+    <!-- Active scenario -->
+    <section id="play" hidden>
+      <div class="top-bar">
+        <div class="step-dots" id="stepDots"></div>
+        <div class="step-banner" id="stepBanner"></div>
+        <div class="say-btn" id="sayBtn">🔊</div>
+      </div>
+
+      <div id="stage"></div>
+      <div id="hand">👆</div>
+
+      <div id="winOverlay" hidden>
+        <div class="win-card">
+          <div class="win-emoji" id="winEmoji">🍕</div>
+          <div class="win-title" id="winTitle">Готово!</div>
+        </div>
+        <div id="winBar">
+          <div class="big-btn" id="nextBtn">▶</div>
+          <div class="big-btn small" id="listBtn">▦</div>
+        </div>
+      </div>
+    </section>
+
+    <script src="/kw.js"></script>
+    <script src="workshop.js"></script>
+  </body>
+</html>

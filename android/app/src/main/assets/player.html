@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, user-scalable=no"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+      }
+      /* iframe size is set by fitPlayer() in pixels: vh/% equal 0 in this WebView */
+      #player {
+        position: fixed;
+        top: 0;
+        left: 0;
+        border: 0;
+        display: block;
+      }
+      /*
+        Transparent shield over the player.
+        Purpose: keep the child from tapping the video title, the channel avatar
+        or the "Watch on YouTube" badge: all of these lead to open YouTube.
+        The central area stays tappable for pause.
+      */
+      .shield {
+        position: fixed;
+        background: transparent;
+        z-index: 10;
+      }
+      .shield-top {
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 70px;
+      }
+      .shield-bottom-right {
+        right: 0;
+        bottom: 0;
+        width: 130px;
+        height: 50px;
+      }
+      /*
+        Our own pause cover: hides the YouTube "More videos" overlay
+        (a feed of foreign videos). Tap to resume.
+      */
+      #pauseCover {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background-color: #000;
+        background-size: cover;
+        background-position: center;
+      }
+      #pauseCover.show {
+        display: flex;
+      }
+      #pauseCover .play {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #pauseCover .play::after {
+        content: "";
+        margin-left: 14px;
+        border-style: solid;
+        border-width: 38px 0 38px 62px;
+        border-color: transparent transparent transparent #1b2233;
+      }
+      /* Our layer instead of the YouTube controls: catches all taps on the video */
+      #tapLayer {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        background: transparent;
+      }
+      #controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 15;
+        display: none;
+        align-items: center;
+        gap: 24px;
+        padding: 24px 40px 32px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+      }
+      #controls.show {
+        display: flex;
+      }
+      #ctlPause {
+        width: 72px;
+        height: 72px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        font-size: 30px;
+        color: #1b2233;
+        flex: none;
+      }
+      #seek {
+        flex: 1;
+        height: 40px;
+        accent-color: #ff4040;
+      }
+      /* Offline cartoons: local mp4 from the built-in server, no YouTube needed */
+      #localVideo {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 5;
+        display: none;
+        background: #000;
+        object-fit: contain;
+      }
+      body.local #localVideo {
+        display: block;
+      }
+      body.local #player {
+        visibility: hidden;
+      }
+      #timeLabel {
+        color: #fff;
+        font: 600 22px sans-serif;
+        flex: none;
+        min-width: 150px;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="player"></div>
+    <video id="localVideo" playsinline preload="auto"></video>
+    <div id="tapLayer"></div>
+    <div id="controls">
+      <button id="ctlPause">❚❚</button>
+      <input id="seek" type="range" min="0" max="100" value="0" step="1" />
+      <span id="timeLabel">0:00 / 0:00</span>
+    </div>
+    <div id="pauseCover"><div class="play"></div></div>
+
+    <script>
+      // YouTube controls are off (controls: 0): they had a "More videos" button
+      // that cannot be closed. We control playback ourselves.
+      let controlsTimer = null;
+      let seeking = false;
+      function fmt(s) {
+        s = Math.max(0, Math.floor(s || 0));
+        const h = Math.floor(s / 3600),
+          m = Math.floor((s % 3600) / 60),
+          sec = s % 60;
+        const mm = h ? String(m).padStart(2, "0") : String(m);
+        return (h ? h + ":" : "") + mm + ":" + String(sec).padStart(2, "0");
+      }
+      function updateControls() {
+        if (!localMode && (!ready || !player || !player.getDuration)) return;
+        const d = localMode ? localDuration() : player.getDuration() || 0,
+          t = localMode ? lv().currentTime || 0 : player.getCurrentTime() || 0;
+        const seek = document.getElementById("seek");
+        seek.max = Math.max(1, Math.floor(d));
+        if (!seeking) seek.value = Math.floor(t);
+        const playing = localMode
+          ? !lv().paused
+          : player.getPlayerState() === YT.PlayerState.PLAYING;
+        document.getElementById("ctlPause").textContent = playing ? "❚❚" : "▶";
+        document
+          .getElementById("ctlPause")
+          .setAttribute("aria-label", playing ? "Pause" : "Resume");
+        document.getElementById("timeLabel").textContent =
+          fmt(seeking ? seek.value : t) + " / " + fmt(d);
+      }
+      function showControls() {
+        if (!currentVideoId) return;
+        updateControls();
+        document.getElementById("controls").classList.add("show");
+        clearTimeout(controlsTimer);
+        controlsTimer = setTimeout(() => {
+          if (!seeking)
+            document.getElementById("controls").classList.remove("show");
+        }, 4000);
+      }
+      setInterval(() => {
+        if (document.getElementById("controls").classList.contains("show"))
+          updateControls();
+      }, 500);
+      // Cover tap: hide it right away and start playback. If the player did not
+      // start, reload the video at the last position and only then show the cover again.
+      let coverRetry = null;
+      function playFromCover() {
+        notify("tap");
+        if (localMode) {
+          localAutoplay = true;
+          document.getElementById("pauseCover").classList.remove("show");
+          lv()
+            .play()
+            .catch((e) => console.warn("local play", e));
+          return;
+        }
+        if (!ready || !player || !currentVideoId) return;
+        const cover = document.getElementById("pauseCover");
+        cover.classList.remove("show");
+        player.playVideo();
+        clearTimeout(coverRetry);
+        coverRetry = setTimeout(() => {
+          const st = player.getPlayerState();
+          if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING)
+            return;
+          player.loadVideoById({
+            videoId: currentVideoId,
+            startSeconds: Math.max(0, Math.floor(lastGoodPosition || 0)),
+          });
+          coverRetry = setTimeout(() => {
+            const s2 = player.getPlayerState();
+            if (
+              s2 !== YT.PlayerState.PLAYING &&
+              s2 !== YT.PlayerState.BUFFERING
+            )
+              cover.classList.add("show");
+          }, 4000);
+        }, 2500);
+      }
+      // Cover follows the real player state: never stays over a playing video.
+      setInterval(() => {
+        if (localMode) {
+          if (!lv().paused)
+            document.getElementById("pauseCover").classList.remove("show");
+          return;
+        }
+        if (!ready || !player || !player.getPlayerState) return;
+        const st = player.getPlayerState();
+        if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING)
+          document.getElementById("pauseCover").classList.remove("show");
+      }, 500);
+      document.addEventListener("DOMContentLoaded", () => {
+        document
+          .getElementById("pauseCover")
+          .addEventListener("click", playFromCover);
+        document.getElementById("tapLayer").addEventListener("click", () => {
+          notify("tap");
+          if (localMode) {
+            if (lv().paused) playFromCover();
+            else {
+              const controls = document.getElementById("controls");
+              if (controls.classList.contains("show")) {
+                clearTimeout(controlsTimer);
+                controls.classList.remove("show");
+              } else showControls();
+            }
+            return;
+          }
+          if (!ready || !currentVideoId) return;
+          const state = player.getPlayerState();
+          if (
+            state === YT.PlayerState.UNSTARTED ||
+            state === YT.PlayerState.CUED ||
+            state === YT.PlayerState.PAUSED
+          ) {
+            playFromCover();
+          } else {
+            const controls = document.getElementById("controls");
+            if (controls.classList.contains("show")) {
+              clearTimeout(controlsTimer);
+              controls.classList.remove("show");
+            } else showControls();
+          }
+        });
+        document.getElementById("ctlPause").addEventListener("click", () => {
+          if (localMode) {
+            if (lv().paused) {
+              localAutoplay = true;
+              lv()
+                .play()
+                .catch(() => {});
+            } else {
+              localAutoplay = false;
+              lv().pause();
+            }
+            return;
+          }
+          if (!ready) return;
+          if (player.getPlayerState() === YT.PlayerState.PLAYING)
+            player.pauseVideo();
+          else player.playVideo();
+        });
+        const seek = document.getElementById("seek");
+        seek.addEventListener("input", () => {
+          seeking = true;
+          clearTimeout(controlsTimer);
+          updateControls();
+        });
+        seek.addEventListener("change", () => {
+          seeking = false;
+          if (localMode) lv().currentTime = Number(seek.value);
+          else if (ready) player.seekTo(Number(seek.value), true);
+          showControls();
+        });
+        initLocalVideo();
+      });
+
+      // --- Offline cartoons: local <video> instead of the YouTube iframe ---
+      const LOCAL_PREFIX = "off_";
+      let localMode = false;
+      let localAutoplay = false;
+      let localProgressTimer = null;
+      let localKnownDuration = 0;
+      const lv = () => document.getElementById("localVideo");
+      function localDuration() {
+        const d = lv().duration;
+        return isFinite(d) && d > 0 ? d : localKnownDuration;
+      }
+      // Same-origin paths: KioskActivity serves them from local files (with Range support)
+      function localThumb(videoId) {
+        return "/offline/" + videoId.slice(LOCAL_PREFIX.length) + "/thumb";
+      }
+      function localState(status) {
+        notify("state", {
+          status,
+          videoId: currentVideoId,
+          position: Math.floor(lv().currentTime || 0),
+          duration: Math.floor(localDuration()),
+          volume: Math.round((lv().volume || 0) * 100),
+        });
+      }
+      function initLocalVideo() {
+        const v = lv();
+        // Diagnostics: every media event goes to the console (-> /api/debug/log on the tablet)
+        [
+          "loadstart",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "waiting",
+          "stalled",
+          "suspend",
+          "pause",
+          "seeking",
+          "seeked",
+          "error",
+          "emptied",
+          "abort",
+        ].forEach((ev) =>
+          v.addEventListener(ev, () =>
+            console.log(
+              "VIDEO " + ev,
+              "t=" + (v.currentTime || 0).toFixed(1),
+              "rs=" + v.readyState,
+              "ns=" + v.networkState,
+              "err=" + (v.error ? v.error.code + ":" + v.error.message : ""),
+              "src=" + (v.getAttribute("src") || ""),
+            ),
+          ),
+        );
+        v.addEventListener("playing", () => {
+          if (!localMode) return;
+          document.getElementById("pauseCover").classList.remove("show");
+          localState("playing");
+          clearInterval(localProgressTimer);
+          localProgressTimer = setInterval(() => {
+            if (!localMode || v.paused) return;
+            notify("progress", {
+              videoId: currentVideoId,
+              position: Math.floor(v.currentTime || 0),
+              duration: Math.floor(localDuration()),
+            });
+          }, 2000);
+        });
+        v.addEventListener("pause", () => {
+          if (!localMode || v.ended) return;
+          clearInterval(localProgressTimer);
+          showLocalCover();
+          document.getElementById("controls").classList.remove("show");
+          localState("paused");
+        });
+        v.addEventListener("waiting", () => {
+          if (localMode) localState("buffering");
+        });
+        v.addEventListener("ended", () => {
+          if (!localMode) return;
+          clearInterval(localProgressTimer);
+          document.getElementById("controls").classList.remove("show");
+          localState("ended");
+          notify("ended", { videoId: currentVideoId });
+        });
+        v.addEventListener("error", () => {
+          if (!localMode || !v.getAttribute("src")) return;
+          // Fallback: loopback server blocked -> same-origin path served by the WebView interceptor
+          const cur = v.getAttribute("src");
+          if (cur.startsWith("http://127.0.0.1")) {
+            console.warn("local server source failed, trying interceptor path");
+            const pos = v.currentTime || 0;
+            v.setAttribute("src", cur.replace("http://127.0.0.1:8080/api", ""));
+            v.addEventListener(
+              "loadedmetadata",
+              () => {
+                try {
+                  v.currentTime = pos;
+                } catch (_) {}
+                if (localAutoplay) v.play().catch(() => {});
+                else {
+                  showLocalCover();
+                  localState("idle");
+                }
+              },
+              { once: true },
+            );
+            return;
+          }
+          clearInterval(localProgressTimer);
+          notify("error", {
+            videoId: currentVideoId,
+            message: "Offline file cannot be played",
+          });
+        });
+      }
+      function showLocalCover() {
+        const cover = document.getElementById("pauseCover");
+        cover.style.backgroundImage =
+          "linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url(" +
+          localThumb(currentVideoId) +
+          ")";
+        cover.classList.add("show");
+      }
+      function startLocal(videoId, startSeconds, autoplay) {
+        // Stop YouTube playback if it was running
+        try {
+          if (ready && player) player.stopVideo();
+        } catch (_) {}
+        stopProgress();
+        localMode = true;
+        localAutoplay = !!autoplay;
+        document.body.classList.add("local");
+        currentVideoId = videoId;
+        localKnownDuration = 0;
+        const v = lv();
+        // Built-in Ktor server handles Range requests properly (seeking, resume in the middle).
+        // WebView shouldInterceptRequest stalled on 206 responses. 127.0.0.1 is a trusted origin,
+        // so this is not blocked as mixed content.
+        const src =
+          "http://127.0.0.1:8080/api/offline/" +
+          videoId.slice(LOCAL_PREFIX.length) +
+          "/video";
+        if (v.getAttribute("src") !== src) v.setAttribute("src", src);
+        const start = Math.max(0, Number(startSeconds) || 0);
+        const go = () => {
+          try {
+            v.currentTime = start;
+          } catch (_) {}
+          if (localAutoplay)
+            v.play().catch((e) => console.warn("local play", e));
+          else {
+            v.pause();
+            showLocalCover();
+            localState("idle");
+          }
+        };
+        if (v.readyState >= 1) go();
+        else v.addEventListener("loadedmetadata", go, { once: true });
+        fitPlayer();
+      }
+      // Stall watchdog: if a local video wants to play but the position does not move
+      // for 8 s, reload the source at the same position.
+      let localStallPos = -1,
+        localStallSince = 0;
+      setInterval(() => {
+        if (!localMode || !localAutoplay) return;
+        const v = lv();
+        // paused=false while buffering means the user wants playback
+        if (v.paused || v.ended) {
+          localStallSince = 0;
+          return;
+        }
+        const pos = v.currentTime || 0;
+        if (pos !== localStallPos) {
+          localStallPos = pos;
+          localStallSince = Date.now();
+          return;
+        }
+        if (localStallSince && Date.now() - localStallSince > 8000) {
+          console.warn("local video stalled at", pos, "-> reloading");
+          localStallSince = Date.now();
+          const src = v.getAttribute("src");
+          v.removeAttribute("src");
+          v.load();
+          v.setAttribute("src", src);
+          v.addEventListener(
+            "loadedmetadata",
+            () => {
+              try {
+                v.currentTime = pos;
+              } catch (_) {}
+              if (localAutoplay) v.play().catch(() => {});
+            },
+            { once: true },
+          );
+        }
+      }, 2000);
+      function stopLocal() {
+        if (!localMode) return;
+        localMode = false;
+        localAutoplay = false;
+        clearInterval(localProgressTimer);
+        const v = lv();
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        document.body.classList.remove("local");
+      }
+      let player;
+      let ready = false;
+      let currentVideoId = null;
+      let pendingPlay = null;
+      let progressTimer = null;
+
+      /** Bridge to Kotlin. If the interface is missing, run as a no-op. */
+      // The WebView often loads the page while its height is still 0 (Compose has not
+      // laid it out yet). Percent/vh then "stick" at 0 and the video plays without a picture.
+      // So we keep the iframe in explicit pixels and refit on every resize.
+      function fitPlayer() {
+        const el = document.getElementById("player");
+        if (!el) return;
+        const w = window.innerWidth || document.documentElement.clientWidth;
+        const h = window.innerHeight || document.documentElement.clientHeight;
+        if (!w || !h) return;
+        // Fill the screen without black bars when the aspect is close to 16:9
+        // (tablet 16:10 full screen): crop a few percent instead of letterboxing.
+        let fw = w,
+          fh = h,
+          fx = 0,
+          fy = 0;
+        const ar = w / h,
+          v = 16 / 9;
+        if (ar < v && ar > 1.5) {
+          fw = Math.ceil(h * v);
+          fx = Math.floor((w - fw) / 2);
+        } else if (ar > v && ar < 2.1) {
+          fh = Math.ceil(w / v);
+          fy = Math.floor((h - fh) / 2);
+        }
+        el.style.cssText =
+          "position:fixed;border:0;display:block;" +
+          "left:" +
+          fx +
+          "px;top:" +
+          fy +
+          "px;" +
+          "width:" +
+          fw +
+          "px;height:" +
+          fh +
+          "px";
+        el.setAttribute("width", fw);
+        el.setAttribute("height", fh);
+        const localEl = document.getElementById("localVideo");
+        if (localEl)
+          localEl.style.cssText =
+            "left:0;top:0;width:" + w + "px;height:" + h + "px";
+      }
+      window.addEventListener("resize", fitPlayer);
+      setInterval(fitPlayer, 1000);
+
+      function notify(event, payload = {}) {
+        if (window.KidTube && window.KidTube.onPlayerEvent) {
+          window.KidTube.onPlayerEvent(JSON.stringify({ event, ...payload }));
+        }
+      }
+
+      function onYouTubeIframeAPIReady() {
+        player = new YT.Player("player", {
+          height: String(window.innerHeight || 720),
+          width: String(window.innerWidth || 1280),
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            cc_load_policy: 1,
+            fs: 0,
+            disablekb: 1,
+            playsinline: 1,
+            origin: location.origin,
+          },
+          events: {
+            onReady: () => {
+              ready = true;
+              fitPlayer();
+              try {
+                sessionStorage.removeItem("kidReloads");
+              } catch (_) {}
+              // hadPending: JS plays its queued video itself, Kotlin must not re-cue
+              // Local playback already runs: Kotlin must not re-cue it into YouTube
+              notify("ready", { hadPending: !!pendingPlay || localMode });
+              if (pendingPlay) {
+                const { videoId, startSeconds, cue } = pendingPlay;
+                pendingPlay = null;
+                if (cue) window.kidCue(videoId, startSeconds);
+                else window.kidPlay(videoId, startSeconds);
+              }
+            },
+            onStateChange: onStateChange,
+            onError: onError,
+          },
+        });
+      }
+
+      function onStateChange(e) {
+        if (
+          e.data === YT.PlayerState.PLAYING ||
+          e.data === YT.PlayerState.BUFFERING
+        ) {
+          clearTimeout(coverRetry);
+          document.getElementById("pauseCover").classList.remove("show");
+        }
+        if (guardVideo()) return;
+
+        const map = {
+          [YT.PlayerState.UNSTARTED]: "idle",
+          [YT.PlayerState.ENDED]: "ended",
+          [YT.PlayerState.PLAYING]: "playing",
+          [YT.PlayerState.PAUSED]: "paused",
+          [YT.PlayerState.BUFFERING]: "buffering",
+          [YT.PlayerState.CUED]: "idle",
+        };
+
+        const status = map[e.data] ?? "idle";
+        // Paused: cover the player with our own cover so "More videos" does not show
+        const cover = document.getElementById("pauseCover");
+        const needsPlay =
+          !!currentVideoId && (status === "paused" || status === "idle");
+        if (needsPlay) {
+          // Opaque: our own preview instead of the YouTube feed
+          cover.style.backgroundImage =
+            "linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url(https://i.ytimg.com/vi/" +
+            currentVideoId +
+            "/hqdefault.jpg)";
+        }
+        cover.classList.toggle("show", needsPlay);
+        updateControls();
+        if (needsPlay || status === "ended") {
+          document.getElementById("controls").classList.remove("show");
+        }
+        notify("state", {
+          status,
+          videoId: currentVideoId,
+          position: Math.floor(player.getCurrentTime() || 0),
+          duration: Math.floor(player.getDuration() || 0),
+          volume: Math.floor(player.getVolume() || 0),
+        });
+
+        if (status === "playing") startProgress();
+        else stopProgress();
+
+        // Video ended: take control immediately.
+        // Otherwise YouTube shows the recommendations grid and the child goes off
+        // watching anything.
+        if (status === "ended") {
+          notify("ended", { videoId: currentVideoId });
+        }
+      }
+
+      function onError(e) {
+        // 101 and 150 mean the same: the rights holder disabled embedding
+        const messages = {
+          2: "Invalid video link",
+          5: "Video is not supported by the player",
+          100: "Video was deleted or made private",
+          101: "The owner disabled playback outside YouTube",
+          150: "The owner disabled playback outside YouTube",
+          152: "YouTube rejected the player (embedder identity, error 152)",
+          153: "YouTube rejected the player (missing referer, error 153)",
+        };
+        notify("error", {
+          videoId: currentVideoId,
+          message: messages[e.data] || `Player error (${e.data})`,
+        });
+      }
+
+      function startProgress() {
+        stopProgress();
+        progressTimer = setInterval(() => {
+          if (!player || !ready) return;
+          if (guardVideo()) return;
+          notify("progress", {
+            videoId: currentVideoId,
+            position: Math.floor(player.getCurrentTime() || 0),
+            duration: Math.floor(player.getDuration() || 0),
+          });
+        }, 2000);
+      }
+
+      function stopProgress() {
+        if (progressTimer) {
+          clearInterval(progressTimer);
+          progressTimer = null;
+        }
+      }
+
+      /**
+       * Guard: the child may tap "more videos" when paused/at the end
+       * or in a playlist inside the player. If the player has a different video
+       * than the one we set, silently restore ours at the previous position.
+       * Returns true if we had to intervene.
+       */
+      let lastGoodPosition = 0;
+      let guardBusy = false;
+      function guardVideo() {
+        if (localMode || !ready || !currentVideoId || guardBusy) return false;
+        let actual = null;
+        try {
+          actual = player.getVideoData && player.getVideoData().video_id;
+        } catch (_) {}
+        if (!actual) return false;
+        if (actual === currentVideoId) {
+          const t = player.getCurrentTime && player.getCurrentTime();
+          if (t) lastGoodPosition = t;
+          return false;
+        }
+        guardBusy = true;
+        console.warn(
+          "Foreign video in player:",
+          actual,
+          "-> restoring",
+          currentVideoId,
+        );
+        notify("hijack", { videoId: currentVideoId, foreign: actual });
+        player.loadVideoById({
+          videoId: currentVideoId,
+          startSeconds: Math.max(0, Math.floor(lastGoodPosition) - 2),
+        });
+        setTimeout(() => (guardBusy = false), 1500);
+        return true;
+      }
+      setInterval(guardVideo, 1000);
+
+      // --- Subtitles: Russian video -> English captions, any other language -> Russian.
+      // Spoken language = the auto-generated (asr) track, else the first track.
+      // If the target track does not exist, use YouTube auto-translation.
+      const capState = { videoId: null, tries: 0 };
+      function trackLang(t) {
+        if (!t) return "";
+        return (
+          (t.translationLanguage && t.translationLanguage.languageCode) ||
+          t.languageCode ||
+          ""
+        ).toLowerCase();
+      }
+      function applyCaptions() {
+        if (
+          localMode ||
+          !ready ||
+          !player ||
+          !currentVideoId ||
+          !player.getOption
+        )
+          return;
+        let st;
+        try {
+          st = player.getPlayerState();
+        } catch (_) {
+          return;
+        }
+        if (st !== YT.PlayerState.PLAYING) return;
+        if (capState.videoId !== currentVideoId) {
+          capState.videoId = currentVideoId;
+          capState.tries = 0;
+        }
+        if (capState.tries >= 8) return;
+        let list = [];
+        try {
+          player.loadModule("captions");
+          list = player.getOption("captions", "tracklist") || [];
+        } catch (_) {}
+        if (!list.length) {
+          capState.tries++;
+          return;
+        }
+        const src = list.find((t) => t.kind === "asr") || list[0];
+        const lang = (src.languageCode || "").toLowerCase();
+        const target = lang.startsWith("ru") ? "en" : "ru";
+        let cur = null;
+        try {
+          cur = player.getOption("captions", "track");
+        } catch (_) {}
+        if (trackLang(cur).startsWith(target)) return; // already correct
+        capState.tries++;
+        const direct =
+          list.find(
+            (t) =>
+              t.kind !== "asr" &&
+              (t.languageCode || "").toLowerCase().startsWith(target),
+          ) ||
+          list.find((t) =>
+            (t.languageCode || "").toLowerCase().startsWith(target),
+          );
+        try {
+          if (direct) {
+            player.setOption("captions", "track", direct);
+          } else {
+            player.setOption("captions", "track", {
+              ...src,
+              translationLanguage: {
+                languageCode: target,
+                languageName: target === "ru" ? "Russian" : "English",
+              },
+            });
+          }
+        } catch (e) {
+          console.warn("captions", e);
+        }
+      }
+      setInterval(applyCaptions, 2000);
+
+      // --- API for Kotlin ---
+
+      window.kidPlay = function (videoId, startSeconds) {
+        if (String(videoId).startsWith(LOCAL_PREFIX)) {
+          pendingPlay = null;
+          startLocal(videoId, startSeconds, true);
+          return;
+        }
+        stopLocal();
+        if (!ready) {
+          pendingPlay = { videoId, startSeconds };
+          console.warn("Player is still loading, video queued", videoId);
+          return;
+        }
+        currentVideoId = videoId;
+        lastGoodPosition = startSeconds || 0;
+        guardBusy = true;
+        setTimeout(() => (guardBusy = false), 1500);
+        player.loadVideoById({
+          videoId,
+          startSeconds: startSeconds || 0,
+        });
+      };
+
+      window.kidPause = function () {
+        localAutoplay = false;
+        if (pendingPlay) pendingPlay.cue = true;
+        if (localMode) lv().pause();
+        else if (ready) player.pauseVideo();
+      };
+
+      /** Show a video paused (no autoplay): "where we stopped". */
+      window.kidCue = function (videoId, startSeconds) {
+        if (String(videoId).startsWith(LOCAL_PREFIX)) {
+          pendingPlay = null;
+          startLocal(videoId, startSeconds, false);
+          return;
+        }
+        stopLocal();
+        if (!ready) {
+          if (!pendingPlay) pendingPlay = { videoId, startSeconds, cue: true };
+          return;
+        }
+        currentVideoId = videoId;
+        lastGoodPosition = startSeconds || 0;
+        guardBusy = true;
+        setTimeout(() => (guardBusy = false), 1500);
+        player.cueVideoById({ videoId, startSeconds: startSeconds || 0 });
+        const cover = document.getElementById("pauseCover");
+        cover.style.backgroundImage =
+          "linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url(https://i.ytimg.com/vi/" +
+          videoId +
+          "/hqdefault.jpg)";
+        cover.classList.add("show");
+      };
+
+      window.kidResume = function () {
+        if (localMode) {
+          localAutoplay = true;
+          document.getElementById("pauseCover").classList.remove("show");
+          lv()
+            .play()
+            .catch(() => {});
+        } else if (ready) player.playVideo();
+      };
+
+      window.kidStop = function () {
+        if (localMode) {
+          stopLocal();
+          currentVideoId = null;
+          document.getElementById("pauseCover").classList.remove("show");
+          document.getElementById("controls").classList.remove("show");
+          notify("state", { status: "idle" });
+          return;
+        }
+        if (!ready) return;
+        player.stopVideo();
+        currentVideoId = null;
+        document.getElementById("controls").classList.remove("show");
+        stopProgress();
+        notify("state", { status: "idle" });
+      };
+
+      window.kidSeek = function (seconds) {
+        if (localMode) lv().currentTime = seconds;
+        else if (ready) player.seekTo(seconds, true);
+      };
+
+      window.kidVolume = function (value) {
+        if (localMode) {
+          lv().volume = Math.max(0, Math.min(1, value / 100));
+          localState(lv().paused ? "paused" : "playing");
+          return;
+        }
+        if (!ready) return;
+        player.setVolume(value);
+        notify("state", {
+          status: "volume",
+          volume: value,
+          videoId: currentVideoId,
+          position: Math.floor(player.getCurrentTime() || 0),
+          duration: Math.floor(player.getDuration() || 0),
+        });
+      };
+
+      // Load the IFrame API. Retry while offline: without this a single
+      // failed load (no internet at startup) leaves the player dead forever.
+      let apiTag = null;
+      function loadApi() {
+        if (window.YT && window.YT.Player) return;
+        if (apiTag) apiTag.remove();
+        apiTag = document.createElement("script");
+        apiTag.src = "https://www.youtube.com/iframe_api?t=" + Date.now();
+        apiTag.onerror = () => setTimeout(loadApi, 5000);
+        document.head.appendChild(apiTag);
+      }
+      loadApi();
+
+      // Watchdog: API script loaded but player never became ready
+      // (iframe failed offline) -> reload the whole page.
+      // Backoff 60 s, 120 s, 240 s... so a slow network never causes a reload loop.
+      const pageStart = Date.now();
+      let reloadCount = 0;
+      try {
+        reloadCount = Number(sessionStorage.getItem("kidReloads") || 0);
+      } catch (_) {}
+      const watchdogMs = Math.min(600000, 60000 * Math.pow(2, reloadCount));
+      function safeReload() {
+        try {
+          sessionStorage.setItem("kidReloads", String(reloadCount + 1));
+        } catch (_) {}
+        location.reload();
+      }
+      setInterval(() => {
+        if (
+          !localMode &&
+          !ready &&
+          navigator.onLine &&
+          window.YT &&
+          window.YT.Player &&
+          Date.now() - pageStart > watchdogMs
+        ) {
+          safeReload();
+        }
+      }, 10000);
+
+      // Network came back: recover the player.
+      window.addEventListener("online", () => {
+        if (localMode) return;
+        if (!ready) {
+          // Only reload if the player has been stuck long enough; otherwise wait
+          if (window.YT && window.YT.Player) {
+            if (Date.now() - pageStart > 30000) safeReload();
+          } else loadApi();
+          return;
+        }
+        // The video stalled while offline: restart it from the last position.
+        if (currentVideoId && player) {
+          const st = player.getPlayerState();
+          if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.PAUSED) {
+            player.loadVideoById({
+              videoId: currentVideoId,
+              startSeconds: lastGoodPosition || 0,
+            });
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

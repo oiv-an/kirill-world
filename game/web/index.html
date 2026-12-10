@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>Мир Кирилла</title>
+    <link rel="stylesheet" href="/common.css" />
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      h1 {
+        margin: 2.5vh 0 1vh;
+        text-align: center;
+        font-size: 6vh;
+        color: #23405c;
+      }
+      .grid {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2.5vh;
+        justify-content: center;
+        align-content: center;
+        padding: 2vh 3vw 6vh;
+      }
+      .card {
+        width: min(36vh, 17vw);
+        height: min(38vh, 22vw);
+        border-radius: 5vh;
+        background: #fff;
+        box-shadow: 0 1.2vh 0 rgba(35, 64, 92, 0.15);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5vh;
+        transition: transform 0.15s;
+      }
+      .card:active {
+        transform: scale(0.94);
+      }
+      .card .icon {
+        width: 24vh;
+        height: 24vh;
+        border-radius: 3vh;
+        background-size: cover;
+        background-position: center;
+        font-size: 17vh;
+        line-height: 24vh;
+        text-align: center;
+      }
+      .card .name {
+        font-size: 4.8vh;
+        font-weight: 800;
+        color: #23405c;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .ver {
+        position: fixed;
+        right: 1.5vw;
+        bottom: 1vh;
+        font-size: 1.6vh;
+        color: #9bb3c9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="home-btn" id="exitBtn" hidden>📺</div>
+    <h1>Во что поиграем?</h1>
+    <div class="grid" id="grid"></div>
+    <div class="ver" id="ver"></div>
+    <script src="/kw.js"></script>
+    <script>
+      // Game list lives in games.json: add a game = push a folder + a line there.
+      fetch("/games.json", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((games) => {
+          const grid = document.getElementById("grid");
+          for (const g of games) {
+            if (g.native && !kw.native) continue;
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.background = g.color || "#fff";
+            const icon = document.createElement("div");
+            icon.className = "icon";
+            if (g.image) icon.style.backgroundImage = "url('" + g.image + "')";
+            else icon.textContent = g.emoji || "🎲";
+            const name = document.createElement("div");
+            name.className = "name";
+            name.textContent = g.title;
+            card.append(icon, name);
+            card.onclick = () => {
+              kw.sound.tap();
+              if (g.say) kw.say(g.say);
+              setTimeout(
+                () =>
+                  g.native === "videos" || g.url === "/__videos__"
+                    ? kw.openVideos()
+                    : g.native === "collection"
+                      ? kw.openCollection()
+                      : kw.go(g.url),
+                150,
+              );
+            };
+            grid.appendChild(card);
+          }
+        });
+      // Opened from KidTube: big TV button returns to cartoons (old APK lacks the bridge → hidden).
+      if (kw.from() === "kidtube") {
+        const b = document.getElementById("exitBtn");
+        b.hidden = false;
+        b.onclick = () => {
+          kw.sound.tap();
+          kw.exit();
+        };
+      }
+      try {
+        document.getElementById("ver").textContent = window.Android
+          ? Android.version()
+          : "web";
+      } catch (e) {}
+    </script>
+  </body>
+</html>

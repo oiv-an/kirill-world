@@ -1,0 +1,498 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0f1b28;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+/* Главный экран прокручивается пальцем; на экранах просмотра жесты свои. */
+#home-screen {
+  touch-action: pan-y;
+}
+
+/* ---------- Экраны ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: #e8f4fd;
+}
+
+.screen.active {
+  display: block;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  line-height: 0;
+}
+
+.machine-img {
+  display: block;
+  max-width: 100vw;
+  max-height: 100vh;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Плавная смена картинки при листании */
+.frame.swap-in .machine-img {
+  animation: swapIn 260ms ease-out;
+}
+
+@keyframes swapIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Метки деталей ---------- */
+.markers {
+  position: absolute;
+  inset: 0;
+}
+
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* невидимая зона нажатия */
+.marker.idle {
+  background: transparent;
+}
+
+/* Приглашение заглянуть глубже: мягкий круг в центре картинки. */
+.marker.deeper::before {
+  content: "";
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  border: 6px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.marker.deeper::after {
+  content: "";
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 255, 255, 0.75);
+  animation: ring 2200ms ease-out infinite;
+}
+
+.marker.deeper:active::before {
+  transform: scale(0.9);
+}
+
+/* Загрузка: пульсирующий кружок */
+.marker.loading::before {
+  content: "";
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 8px solid rgba(255, 255, 255, 0.85);
+  border-top-color: #ff8a3d;
+  animation: spin 900ms linear infinite;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.marker.loading::after {
+  content: "";
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 210, 63, 0.35);
+  animation: pulse 1400ms ease-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Готово: яркая точка */
+.marker.ready::before {
+  content: "";
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c9, #ffb01f 70%);
+  border: 7px solid #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  animation: popIn 380ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.marker.ready::after {
+  content: "";
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 5px solid rgba(255, 176, 31, 0.9);
+  animation: ring 1800ms ease-out infinite;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.marker.ready:active::before {
+  transform: scale(0.88);
+}
+
+/* ---------- Навигация ---------- */
+.nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 132px;
+  height: 132px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  color: #2b6ca3;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+}
+
+.nav svg {
+  width: 100%;
+  height: 100%;
+}
+
+.nav:active {
+  transform: translateY(-50%) scale(0.9);
+  background: #ffffff;
+}
+
+.nav-prev {
+  left: 28px;
+}
+.nav-next {
+  right: 28px;
+}
+
+.back-btn {
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+  width: 146px;
+  height: 146px;
+  border: none;
+  border-radius: 50%;
+  background: #ffd23f;
+  color: #8a5a00;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.back-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.back-btn:active {
+  transform: scale(0.9);
+}
+
+/* ---------- Подписи ---------- */
+.title-bar {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 42px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #23405c;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+/* Само слово и подсказка, как его прочитать вслух. */
+.say-word {
+  display: block;
+}
+
+.say-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.46em;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #5d7d99;
+}
+
+/* ---------- Индикатор страниц ---------- */
+.dots {
+  position: absolute;
+  /* отступ от системной панели навигации Android */
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+}
+
+.dots span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(35, 64, 92, 0.25);
+  transition:
+    background 200ms,
+    transform 200ms;
+}
+
+.dots span.on {
+  background: #ff8a3d;
+  transform: scale(1.25);
+}
+
+.home-title {
+  text-align: center;
+  color: #23405c;
+  font-size: clamp(20px, 3vw, 34px);
+  margin: 1vh 0;
+}
+/* Тем много: сетка с вертикальной прокруткой пальцем.
+   Три в ряд на планшете; ряды одинаковой высоты, чтобы карточки не налезали. */
+.collections {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  /* Ряды равной высоты, но не ниже читаемой карточки: девять тем помещаются
+     на экран целиком, а при большем числе сетка прокручивается пальцем. */
+  grid-auto-rows: minmax(150px, 1fr);
+  gap: 16px;
+  /* Снизу оставлено место под строку состояния, иначе она ложится на карточки. */
+  padding: 0 16px 8px;
+  height: calc(100% - 6vh - 44px - 46px);
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.collection-card {
+  overflow: hidden;
+  border: 4px solid white;
+  border-radius: 20px;
+  background: white;
+  color: #23405c;
+  box-shadow: 0 6px 18px #23405c30;
+  cursor: pointer;
+  /* Картинка тянется, подпись всегда занимает свою строку целиком. */
+  display: flex;
+  flex-direction: column;
+}
+.collection-card:active {
+  transform: scale(0.97);
+}
+.collection-card img {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: cover;
+  pointer-events: none;
+}
+.collection-card span {
+  display: block;
+  flex: 0 0 auto;
+  /* Подпись должна оставаться подписью: картинка главнее, ей нужна высота. */
+  padding: 4px 8px 6px;
+  line-height: 1.15;
+  text-align: center;
+  font-size: clamp(15px, 1.7vw, 22px);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* В карточке темы подсказка чтения мельче, чем на большом экране просмотра. */
+.collection-card .say-hint {
+  font-size: 0.62em;
+  letter-spacing: 0.5px;
+}
+/* Узкий или низкий экран: две карточки в ряд. */
+@media (max-width: 700px), (max-height: 520px) {
+  .collections {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+.home-btn {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  width: 80px;
+  height: 80px;
+  border: none;
+  border-radius: 24px;
+  background: #fffffff0;
+  color: #2b6ca3;
+  font-size: 60px;
+  cursor: pointer;
+}
+.page-count {
+  background: #fffffff0;
+  color: #23405c;
+  border-radius: 30px;
+  padding: 8px 24px;
+  font-size: 24px;
+  font-weight: 700;
+}
+@media (max-width: 800px), (max-height: 550px) {
+  .nav {
+    width: 76px;
+    height: 76px;
+    padding: 16px;
+  }
+  .nav-prev {
+    left: 12px;
+  }
+  .nav-next {
+    right: 12px;
+  }
+  .home-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 44px;
+    top: 12px;
+    left: 12px;
+  }
+  .title-bar {
+    top: 14px;
+    font-size: 26px;
+    padding: 10px 20px;
+    max-width: 70vw;
+  }
+}
+
+/* Точки серверных задач: размер области касания не зависит от изображения. */
+.marker {
+  width: 88px;
+  height: 88px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.marker.failed {
+  width: 64px;
+  height: 64px;
+  background: #b7412c;
+  color: white;
+  border: 5px solid white;
+  font-size: 36px;
+}
+.notice {
+  position: fixed;
+  bottom: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 85vw;
+  background: #23405cf2;
+  color: white;
+  padding: 14px 24px;
+  border-radius: 18px;
+  font-size: 20px;
+  z-index: 10;
+  pointer-events: none;
+}
+.notice[hidden] {
+  display: none;
+}
+.connection-status {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  text-align: center;
+  color: #23405c;
+  font-size: 16px;
+  padding: 8px;
+  background: #ffffffdd;
+  border-radius: 14px;
+}
