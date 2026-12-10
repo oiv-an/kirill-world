@@ -98,7 +98,7 @@
             card.append(icon, name);
             card.onclick = () => {
               kw.sound.tap();
-              if (g.say) kw.say(g.say);
+              if (g.say) kw.speakWord("hub-" + g.id, g.say, g.en);
               setTimeout(
                 () =>
                   g.native === "videos" || g.url === "/__videos__"

@@ -36,11 +36,46 @@ for (const t of catalog) {
   for (const it of t.items)
     entries.push({ id: it.id, ru: it.title, hint: it.en });
 }
+// Extra words from the other games (English given explicitly, no LLM needed).
+const readJson = (rel) => {
+  const f = path.join(ROOT, rel);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null;
+};
+const ws = readJson("web/games/workshop/scenarios.json");
+if (ws) {
+  for (const [id, v] of Object.entries(ws.items))
+    entries.push({ id: "ws-" + id, ru: v[1], en: v[2] });
+  for (const w of ws.worlds)
+    entries.push({ id: "ws-world-" + w.id, ru: w.name, en: w.en });
+  for (const s of ws.stories)
+    entries.push({ id: "ws-story-" + s.id, ru: s.name, en: s.en });
+}
+const pz = readJson("web/games/puzzle/config.json");
+if (pz)
+  for (const p of pz.pics)
+    if (p.en) entries.push({ id: "pz-" + p.id, ru: p.say, en: p.en });
+const mc = readJson("web/games/puzzle/machines.json");
+if (mc)
+  for (const m of mc.machines) {
+    entries.push({ id: "mc-" + m.id, ru: m.name, en: m.en });
+    for (const part of m.parts)
+      entries.push({
+        id: "mc-" + m.id + "-" + part.id,
+        ru: part.name,
+        en: part.en,
+      });
+  }
+const hub = readJson("web/games.json");
+if (hub)
+  for (const g of hub)
+    if (g.en)
+      entries.push({ id: "hub-" + g.id, ru: g.say || g.title, en: g.en });
 fs.mkdirSync(OUT, { recursive: true });
 const namesFile = path.join(OUT, "en-names.json");
 
 async function names() {
   const list = entries
+    .filter((e) => !e.en)
     .map(
       (e) => e.id + " | " + e.ru + (e.hint ? " | " + e.hint.slice(0, 60) : ""),
     )
@@ -119,7 +154,7 @@ async function record(limit) {
     for (const e of entries) {
       const file = path.join(OUT, lang, e.id + ".mp3");
       if (fs.existsSync(file)) continue;
-      const word = lang === "ru" ? e.ru : en[e.id];
+      const word = lang === "ru" ? e.ru : e.en || en[e.id];
       if (!word) continue;
       // Capitalised word + full stop: calm "naming" intonation.
       jobs.push({
@@ -134,22 +169,21 @@ async function record(limit) {
   let ok = 0,
     fail = 0,
     stop = false;
-  await Promise.all(
-    [0, 1].map(async () => {
-      while (todo.length && !stop) {
-        const j = todo.shift();
-        try {
-          fs.writeFileSync(j.file, await tts(j.text, j.lang));
-          ok++;
-          if (ok % 50 === 0) console.log("  ok", ok);
-        } catch (e) {
-          fail++;
-          console.log("FAIL", j.lang, path.basename(j.file), e.message);
-          if (/HTTP 40[123]/.test(e.message) || fail > 25) stop = true;
-        }
-      }
-    }),
-  );
+  // One request at a time with a pause between them (Ivan 2026-12-10: slow down).
+  const PAUSE_MS = Number(process.env.VOICE_PAUSE_MS || 2500);
+  while (todo.length && !stop) {
+    const j = todo.shift();
+    try {
+      fs.writeFileSync(j.file, await tts(j.text, j.lang));
+      ok++;
+      if (ok % 25 === 0) console.log("  ok", ok, "left", todo.length);
+    } catch (e) {
+      fail++;
+      console.log("FAIL", j.lang, path.basename(j.file), e.message);
+      if (/HTTP 40[123]/.test(e.message) || fail > 25) stop = true;
+    }
+    if (todo.length) await new Promise((r) => setTimeout(r, PAUSE_MS));
+  }
   fs.writeFileSync(
     path.join(OUT, "voice.json"),
     JSON.stringify({ langs: LANGS, gap: 350 }, null, 1) + "\n",

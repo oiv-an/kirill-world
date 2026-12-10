@@ -6,7 +6,8 @@
     "url": "/__videos__",
     "emoji": "🎬",
     "color": "#ffd8e4",
-    "native": "videos"
+    "native": "videos",
+    "en": "cartoons"
   },
   {
     "id": "puzzle",
@@ -14,7 +15,8 @@
     "say": "Пазлы",
     "url": "/games/puzzle/",
     "image": "/games/puzzle/pics/excavator.jpg",
-    "color": "#fff3c4"
+    "color": "#fff3c4",
+    "en": "puzzles"
   },
   {
     "id": "race",
@@ -22,7 +24,8 @@
     "say": "Гонки",
     "url": "/games/race/",
     "emoji": "🏎️",
-    "color": "#d6ecff"
+    "color": "#d6ecff",
+    "en": "racing"
   },
   {
     "id": "workshop",
@@ -30,7 +33,8 @@
     "say": "Мастерская",
     "url": "/games/workshop/",
     "emoji": "🧰",
-    "color": "#ffe3c7"
+    "color": "#ffe3c7",
+    "en": "workshop"
   },
   {
     "id": "collection",
@@ -38,6 +42,7 @@
     "say": "Картинки",
     "image": "/img/animals/lion.jpg",
     "color": "#d9f2d9",
-    "url": "/games/pictures/"
+    "url": "/games/pictures/",
+    "en": "pictures"
   }
 ]

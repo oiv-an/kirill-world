@@ -1,5 +1,8 @@
+// Workshop core: scenario picker, step flow, hints, win screen.
+// Step renderers live in steps-*.js (WS.steps[type]); art in art.js / vessels.js.
 (() => {
   "use strict";
+  const WS = window.WS;
   const $ = (id) => document.getElementById(id);
   const stage = $("stage"),
     hand = $("hand");
@@ -8,8 +11,9 @@
     story,
     stepNo,
     screen = "picker",
-    movingOn = false;
-  let transition, idle, motion, demo, frame;
+    movingOn = false,
+    live = null;
+  let transition, idle, motion, demo;
   const el = (parent, cls, text, tag = "div") => {
     const node = document.createElement(tag);
     node.className = cls;
@@ -28,6 +32,23 @@
       return null;
     }
   };
+  // Bilingual name: ElevenLabs "ru" then "en" recordings, device TTS fallback.
+  const name = (vid, ru, en) => kw.speakWord(vid, ru, en);
+  WS.sayItem = (id) => {
+    const v = book.items[id];
+    if (v) name("ws-" + id, v[1], v[2]);
+  };
+  WS.tween = (ms, fn, done) => {
+    const t0 = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - t0) / ms);
+      fn(t);
+      if (t < 1) requestAnimationFrame(tick);
+      else done && done();
+    };
+    requestAnimationFrame(tick);
+  };
+
   function clearHint() {
     clearTimeout(idle);
     motion?.cancel();
@@ -40,7 +61,8 @@
   function reset() {
     clearHint();
     clearTimeout(transition);
-    cancelAnimationFrame(frame);
+    if (live) live.dead = true;
+    live = null;
     demo = null;
     stage.replaceChildren();
     movingOn = false;
@@ -69,6 +91,7 @@
   function picker() {
     reset();
     screen = "picker";
+    kw.stopVoice();
     $("winOverlay").hidden = $("play").hidden = true;
     $("picker").hidden = false;
     const bar = $("worldsBar"),
@@ -88,15 +111,18 @@
       b.onclick = () => {
         world = w;
         kw.sound.tap();
-        kw.say(w.name);
         picker();
+        name("ws-world-" + w.id, w.name, w.en);
       };
     }
     for (const s of book.stories.filter((s) => s.world === world.id)) {
       const b = el(grid, "sc-card", null, "button");
       b.style.background = world.color;
       b.dataset.story = s.id;
-      el(b, "sc-emoji", s.icon);
+      const icon = el(b, "sc-emoji");
+      if (s.dish && WS.dish(s.dish))
+        icon.innerHTML = WS.icon(WS.dish(s.dish), "-100 -80 200 160");
+      else icon.textContent = s.icon;
       el(b, "sc-title", s.name);
       if (saved(s.id)) el(b, "sc-star", "⭐");
       b.onclick = () => {
@@ -111,7 +137,7 @@
     screen = "play";
     $("picker").hidden = $("winOverlay").hidden = true;
     $("play").hidden = false;
-    render();
+    render(true);
   }
   function finish() {
     if (movingOn || screen !== "play") return;
@@ -122,7 +148,7 @@
     transition = setTimeout(() => {
       if (++stepNo < story.steps.length) render();
       else win();
-    }, 480);
+    }, 900);
   }
   function win() {
     reset();
@@ -131,11 +157,18 @@
     try {
       localStorage.setItem("workshop:" + story.id, "1");
     } catch {}
+    const art = story.dish && WS.dish(story.dish);
+    $("winArt").innerHTML = art ? WS.icon(art, "-100 -80 200 160") : "";
+    $("winArt").hidden = !art;
+    $("winEmoji").hidden = !!art;
     $("winEmoji").textContent = story.icon;
     $("winTitle").textContent = "⭐ " + story.name + " ⭐";
     $("winOverlay").hidden = false;
     kw.sound.win();
-    kw.say(story.end + " Молодец!");
+    const my = story;
+    name("ws-story-" + story.id, story.name, story.en).then(() => {
+      if (screen === "win" && story === my) kw.say(story.end + " Молодец!");
+    });
     for (let i = 0; i < 14; i++) {
       const a = (i * Math.PI) / 7,
         spark = el(document.body, "spark", "⭐");
@@ -143,7 +176,7 @@
       spark.onanimationend = () => spark.remove();
     }
   }
-  function render() {
+  function render(first) {
     reset();
     const s = story.steps[stepNo];
     stage.dataset.step = stepNo;
@@ -157,9 +190,12 @@
       ),
     );
     $("stepBanner").textContent = s.say;
-    kw.say(s.say);
+    if (first)
+      name("ws-story-" + story.id, story.name, story.en).then(() => {
+        if (story.steps[stepNo] === s && screen === "play") kw.say(s.say);
+      });
+    else kw.say(s.say);
     if (s.type === "pick") pick(s);
-    else if (s.type === "drop") drop(s);
     else action(s);
     arm();
   }
@@ -171,6 +207,10 @@
     }
     return a;
   }
+  const art = (node, id) => {
+    if (WS.hasArt(id)) node.innerHTML = WS.icon(WS.item(id));
+    else node.textContent = book.items[id][0];
+  };
   function pick(s) {
     const wrap = el(stage, "pick-wrap"),
       recipe = el(wrap, "recipe-bar"),
@@ -179,24 +219,26 @@
     const wanted = new Map();
     s.items.forEach((id) => {
       const slot = el(recipe, "recipe-slot");
-      el(slot, "ghost-e", book.items[id][0]);
+      art(el(slot, "ghost-e"), id);
       wanted.set(id, slot);
     });
     for (const id of shuffled(s.items.concat(s.extra))) {
-      const [icon, name] = book.items[id],
+      const [, ru, en] = book.items[id],
         b = el(cabinet, "shelf-item", null, "button");
       b.dataset.item = id;
-      el(b, "ie", icon);
-      el(b, "in", name);
+      art(el(b, "ie"), id);
+      el(b, "in", ru);
+      if (en) el(b, "in-en", en);
       b.onclick = () => {
         if (movingOn || b.disabled) return;
         clearHint();
+        WS.sayItem(id);
         if (!wanted.has(id)) {
           kw.sound.back();
           b.classList.remove("nope");
           void b.offsetWidth;
           b.classList.add("nope");
-          hint();
+          arm();
           return;
         }
         b.disabled = true;
@@ -205,7 +247,6 @@
         slot.classList.add("filled");
         el(slot, "chk", "✅");
         wanted.delete(id);
-        kw.say(name);
         kw.sound.pop();
         wanted.size ? arm() : finish();
       };
@@ -215,313 +256,108 @@
       return { points: n ? [center(n)] : [], glow: n };
     };
   }
-  function drop(s) {
-    const wrap = el(stage, "drop-wrap"),
-      target = el(wrap, "work-target");
-    el(target, "target-bg", s.target);
-    const layer = el(target, "dropped-layer");
-    const pending = new Set();
-    let placed = 0,
-      held = null;
-    s.items.forEach((id, i) => {
-      const [icon, name] = book.items[id],
-        b = el(wrap, "drag-piece", icon, "button");
-      b.setAttribute("aria-label", name);
-      pending.add(b);
-      const x = i % 2 ? "83%" : "5%",
-        y = s.items.length > 2 ? (i < 2 ? "13%" : "62%") : "38%";
-      const home = () => {
-        b.style.left = x;
-        b.style.top = y;
-      };
-      home();
-      function move(e) {
-        const r = wrap.getBoundingClientRect();
-        b.style.left = e.clientX - r.left - b.offsetWidth / 2 + "px";
-        b.style.top = e.clientY - r.top - b.offsetHeight / 2 + "px";
-      }
-      b.onpointerdown = (e) => {
-        if (movingOn || held !== null) return;
-        held = e.pointerId;
-        b.setPointerCapture(held);
-        clearHint();
-        b.classList.add("dragging");
-        target.classList.add("glow");
-        move(e);
-        kw.sound.pick();
-      };
-      b.onpointermove = (e) => {
-        if (held === e.pointerId && b.hasPointerCapture(held)) move(e);
-      };
-      b.onpointerup = b.onpointercancel = (e) => {
-        if (held !== e.pointerId) return;
-        held = null;
-        b.classList.remove("dragging");
-        clearHint();
-        const r = target.getBoundingClientRect(),
-          margin = r.width * 0.12;
-        if (
-          e.type === "pointerup" &&
-          e.clientX >= r.left - margin &&
-          e.clientX <= r.right + margin &&
-          e.clientY >= r.top - margin &&
-          e.clientY <= r.bottom + margin
-        ) {
-          pending.delete(b);
-          b.remove();
-          const chip = el(layer, "dropped-chip", icon);
-          chip.style.left = [50, 29, 72, 48][placed % 4] + "%";
-          chip.style.top = [44, 66, 65, 23][placed++ % 4] + "%";
-          kw.sound.pop();
-          if (!pending.size) {
-            finish();
-            return;
-          }
-        } else {
-          home();
-          kw.sound.back();
-        }
-        arm();
-      };
-    });
-    demo = () => {
-      const b = [...pending][0];
-      return { points: b ? [center(b), center(target)] : [], glow: target };
-    };
-  }
-  // Gesture coordinates use one fixed drawing plane regardless of tablet size or density.
+  // All other steps draw on one fixed 600x320 plane regardless of tablet size.
   function action(s) {
-    const ns = "http://www.w3.org/2000/svg",
-      wrap = el(stage, "canvas-wrap"),
-      svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 600 320");
-    svg.setAttribute("class", "work-canvas");
+    const wrap = el(stage, "canvas-wrap"),
+      svg = WS.el("svg", { viewBox: "0 0 600 320", class: "work-canvas" });
     wrap.append(svg);
-    const shape = (tag, attrs, text) => {
-      const n = document.createElementNS(ns, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-      if (text !== undefined) n.textContent = text;
-      svg.append(n);
-      return n;
-    };
-    const icon = (x, y, size, value) =>
-      shape(
-        "text",
-        {
-          x,
-          y,
-          "text-anchor": "middle",
-          "dominant-baseline": "central",
-          "font-size": size,
-        },
-        value,
-      );
-    const dot = (x, y, r, fill) => shape("circle", { cx: x, cy: y, r, fill });
+    const fill = el(el(wrap, "prog-pill"), "prog-fill");
     const point = (x, y, inverse = false) => {
       const m = svg.getScreenCTM();
       const p = new DOMPoint(x, y).matrixTransform(inverse ? m.inverse() : m);
       return [p.x, p.y];
     };
-    const fill = el(el(wrap, "prog-pill"), "prog-fill");
-    let value = 0,
-      pointer = null,
-      last = null,
-      tick = 0;
-    const progress = (v) => {
-      value = Math.min(1, v);
-      fill.style.width = value * 100 + "%";
-      if (value >= 0.99999) finish();
-    };
-    const chirp = (name) => {
-      if (performance.now() - tick > 170) {
-        kw.sound[name]();
-        tick = performance.now();
-      }
-    };
-    const route = s.path || [
-      [115, 188],
-      [205, 188],
-      [285, 128],
-      [390, 128],
-      [480, 128],
-    ];
-    let dots = [],
-      next = 0,
-      rubs = [],
-      spinner,
-      tool,
-      count = 0;
-    let routePts = [];
-    if (s.type === "trace") {
-      shape("rect", {
-        x: 28,
-        y: 30,
-        width: 544,
-        height: 235,
-        rx: 28,
-        fill: "#fffbf2",
-        stroke: "#c99e68",
-        "stroke-width": 5,
-      });
-      const line = route.map((p) => p.join(",")).join(" ");
-      shape("polyline", {
-        points: line,
-        fill: "none",
-        stroke: "#bdb3a9",
-        "stroke-width": 16,
-        "stroke-linejoin": "round",
-        "stroke-linecap": "round",
-      });
-      shape("polyline", {
-        points: line,
-        fill: "none",
-        stroke: "white",
-        "stroke-dasharray": "5 9",
-        "stroke-width": 4,
-      });
-      routePts = [route[0]];
-      for (let i = 1; i < route.length; i++) {
-        const [x, y] = route[i - 1],
-          [u, v] = route[i],
-          n = Math.ceil(Math.hypot(u - x, v - y) / 18);
-        for (let j = 1; j <= n; j++)
-          routePts.push([x + ((u - x) * j) / n, y + ((v - y) * j) / n]);
-      }
-      dots = routePts.map(([x, y]) => dot(x, y, 8, s.color || "#e6ad48"));
-      dots.forEach((n) => n.setAttribute("opacity", 0));
-      icon(route.at(-1)[0], route.at(-1)[1] - 30, 26, s.object);
-      tool = icon(...routePts[0], 36, s.tool);
-      demo = () => ({ points: routePts.slice(next).map((p) => point(...p)) });
-    } else {
-      dot(300, 150, 120, "#ffffff");
-      icon(300, 148, 144, s.object);
-      if (s.type === "rub") {
-        const spots = [
-          [245, 110],
-          [300, 101],
-          [355, 110],
-          [245, 160],
-          [300, 151],
-          [355, 160],
-          [266, 198],
-          [328, 198],
-        ];
-        rubs = spots.map(([x, y], i) => ({
-          x,
-          y,
-          n: icon(x, y, 37, s.cover || "🫧"),
-          done: false,
-        }));
-        demo = () => ({
-          points: rubs
-            .filter((p) => !p.done)
-            .slice(0, 4)
-            .map((p) => point(p.x, p.y)),
-        });
-      } else if (s.type === "stir" || s.type === "screw") {
-        shape("circle", {
-          cx: 300,
-          cy: 150,
-          r: 85,
-          fill: "none",
-          stroke: "#c89b51",
-          "stroke-width": 5,
-          "stroke-dasharray": "7 8",
-        });
-        spinner = icon(385, 150, 54, s.tool || "🥄");
-        demo = () => ({
-          points: Array.from({ length: 17 }, (_, i) =>
-            point(
-              300 + 85 * Math.cos((i * Math.PI) / 8),
-              150 + 85 * Math.sin((i * Math.PI) / 8),
-            ),
-          ),
-        });
-      } else if (s.type === "tap") {
-        tool = icon(365, 91, 56, s.tool);
-        demo = () => ({ points: [point(305, 148)] });
-      } else if (s.type === "wait") {
-        const begin = performance.now();
-        const animate = (now) => {
-          progress((now - begin) / (s.ms || 1800));
-          if (!movingOn) frame = requestAnimationFrame(animate);
+    let tick = 0,
+      pointer = null;
+    const ctx = {
+      svg,
+      book,
+      story,
+      value: 0,
+      on: {},
+      layer: (parent = svg) => WS.el("g", {}, parent),
+      get done() {
+        return movingOn || ctx.dead;
+      },
+      progress(v) {
+        if (ctx.done) return;
+        ctx.value = Math.max(0, Math.min(1, v));
+        fill.style.width = ctx.value * 100 + "%";
+        if (ctx.value >= 0.99999) finish();
+      },
+      finish,
+      arm,
+      clearHint,
+      chirp(n, gap = 170) {
+        if (performance.now() - tick > gap) {
+          kw.sound[n]();
+          tick = performance.now();
+        }
+      },
+      demo(fn) {
+        demo = () => ({ points: fn().map((p) => point(...p)) });
+      },
+      loop(fn) {
+        let last = performance.now();
+        const step = (now) => {
+          if (ctx.done) return;
+          fn(Math.min(64, now - last), now);
+          last = now;
+          requestAnimationFrame(step);
         };
-        frame = requestAnimationFrame(animate);
-      }
-    }
-    const handle = (p, down) => {
-      const [x, y] = p;
-      if (s.type === "trace") {
-        while (
-          next < routePts.length &&
-          Math.hypot(x - routePts[next][0], y - routePts[next][1]) < 29
-        ) {
-          const [u, v] = routePts[next];
-          dots[next++].setAttribute("opacity", 1);
-          tool.setAttribute("x", u);
-          tool.setAttribute("y", v);
-          chirp("buzzTool");
-        }
-        progress(next / routePts.length);
-      } else if (s.type === "rub") {
-        for (const spot of rubs)
-          if (!spot.done && Math.hypot(x - spot.x, y - spot.y) < 42) {
-            spot.done = true;
-            spot.n.remove();
-            chirp("splash");
+        requestAnimationFrame(step);
+      },
+      // Circular gesture around (cx,cy) on an ellipse rx×ry; cb(delta, angle).
+      spin(cx, cy, rx, ry, cb) {
+        let prev = null;
+        const ang = ([x, y]) => {
+          const u = (x - cx) / rx,
+            v = (y - cy) / ry,
+            r = Math.hypot(u, v);
+          return r > 0.15 && r < 2.2 ? Math.atan2(v, u) : null;
+        };
+        ctx.on.down = (p) => (prev = ang(p));
+        ctx.on.up = () => (prev = null);
+        ctx.on.move = (p) => {
+          const a = ang(p);
+          if (a !== null && prev !== null) {
+            const d = Math.atan2(Math.sin(a - prev), Math.cos(a - prev));
+            if (Math.abs(d) < 1.4) cb(d, a);
           }
-        progress(rubs.filter((z) => z.done).length / rubs.length);
-      } else if (
-        s.type === "tap" &&
-        down &&
-        Math.hypot(x - 300, y - 150) < 130
-      ) {
-        kw.sound[s.sound || "tap"]();
-        tool.animate(
-          [
-            { transform: "translate(0,0)" },
-            { transform: "translate(-28px,34px)" },
-            { transform: "translate(0,0)" },
-          ],
-          220,
+          prev = a;
+        };
+        ctx.demo(() =>
+          Array.from({ length: 17 }, (_, i) => [
+            cx + rx * 0.8 * Math.cos((i * Math.PI) / 8),
+            cy + ry * 0.8 * Math.sin((i * Math.PI) / 8),
+          ]),
         );
-        progress(++count / (s.count || 3));
-      } else if (spinner && last) {
-        const r = Math.hypot(x - 300, y - 150),
-          r0 = Math.hypot(last[0] - 300, last[1] - 150);
-        if (r > 20 && r < 143 && r0 > 20 && r0 < 143) {
-          const a = Math.atan2(y - 150, x - 300),
-            delta = a - Math.atan2(last[1] - 150, last[0] - 300);
-          const arc = Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta)));
-          if (arc < 1.5) {
-            spinner.setAttribute("x", 300 + 85 * Math.cos(a));
-            spinner.setAttribute("y", 150 + 85 * Math.sin(a));
-            chirp(s.type === "screw" ? "ratchet" : "splash");
-            progress(value + arc / (Math.PI * 2 * (s.turns || 1)));
-          }
-        }
-      }
-      last = p;
+      },
     };
+    live = ctx;
     svg.onpointerdown = (e) => {
-      if (pointer !== null || movingOn) return;
+      if (pointer !== null || ctx.done) return;
       pointer = e.pointerId;
       svg.setPointerCapture(pointer);
       clearHint();
-      last = null;
-      handle(point(e.clientX, e.clientY, true), true);
+      ctx.on.down?.(point(e.clientX, e.clientY, true), e);
     };
     svg.onpointermove = (e) => {
-      if (pointer === e.pointerId && !movingOn)
-        handle(point(e.clientX, e.clientY, true), false);
+      if (pointer === e.pointerId && !ctx.done)
+        ctx.on.move?.(point(e.clientX, e.clientY, true), e);
     };
     svg.onpointerup = svg.onpointercancel = (e) => {
-      if (pointer === e.pointerId) {
-        pointer = null;
-        last = null;
-        arm();
-      }
+      if (pointer !== e.pointerId) return;
+      pointer = null;
+      if (!ctx.done) ctx.on.up?.(point(e.clientX, e.clientY, true), e);
+      arm();
     };
+    const run = WS.steps[s.type];
+    if (run) run(ctx, s);
+    else {
+      console.error("Unknown workshop step", s.type);
+      ctx.on.down = () => ctx.progress(1);
+    }
   }
   function back() {
     if (screen === "picker" || !book) kw.go("/");
@@ -556,4 +392,18 @@
       $("scenariosGrid").textContent =
         "Не удалось открыть мастерскую. Нажми домик и попробуй ещё раз.";
     });
+  // Remote debugging handle (tools/kw.mjs eval).
+  window.workshop = {
+    start: (id) => start(book.stories.find((s) => s.id === id)),
+    step: (n) => {
+      if (!story || n < 0 || n >= story.steps.length) return false;
+      stepNo = n;
+      render();
+      return true;
+    },
+    skip: () => finish(),
+    get state() {
+      return { screen, story: story?.id, stepNo };
+    },
+  };
 })();

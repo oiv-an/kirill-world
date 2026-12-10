@@ -5,17 +5,65 @@
   "glowOnDrag": true,
   "trayScale": 0.85,
   "pics": [
-    { "id": "excavator", "say": "Экскаватор" },
-    { "id": "firetruck", "say": "Пожарная машина" },
-    { "id": "train", "say": "Паровоз" },
-    { "id": "tractor", "say": "Трактор" },
-    { "id": "bus", "say": "Автобус" },
-    { "id": "airplane", "say": "Самолёт" },
-    { "id": "rocket", "say": "Ракета" },
-    { "id": "bear", "say": "Мишка" },
-    { "id": "cat", "say": "Котёнок" },
-    { "id": "puppy", "say": "Собачка" },
-    { "id": "dino", "say": "Динозавр" },
-    { "id": "fish", "say": "Рыбка" }
+    {
+      "id": "excavator",
+      "say": "Экскаватор",
+      "en": "excavator"
+    },
+    {
+      "id": "firetruck",
+      "say": "Пожарная машина",
+      "en": "fire truck"
+    },
+    {
+      "id": "train",
+      "say": "Паровоз",
+      "en": "steam train"
+    },
+    {
+      "id": "tractor",
+      "say": "Трактор",
+      "en": "tractor"
+    },
+    {
+      "id": "bus",
+      "say": "Автобус",
+      "en": "bus"
+    },
+    {
+      "id": "airplane",
+      "say": "Самолёт",
+      "en": "airplane"
+    },
+    {
+      "id": "rocket",
+      "say": "Ракета",
+      "en": "rocket"
+    },
+    {
+      "id": "bear",
+      "say": "Мишка",
+      "en": "teddy bear"
+    },
+    {
+      "id": "cat",
+      "say": "Котёнок",
+      "en": "kitten"
+    },
+    {
+      "id": "puppy",
+      "say": "Собачка",
+      "en": "puppy"
+    },
+    {
+      "id": "dino",
+      "say": "Динозавр",
+      "en": "dinosaur"
+    },
+    {
+      "id": "fish",
+      "say": "Рыбка",
+      "en": "fish"
+    }
   ]
 }

@@ -1,15 +1,84 @@
-// Shared helpers for all games: native bridge, sounds, back handling.
+// Shared helpers for all games: native bridge, bilingual ElevenLabs voice, sounds, back handling.
 // Loaded by every page: <script src="/kw.js"></script>
 (function () {
   const native = window.Android || null;
   const kw = (window.kw = {});
 
   kw.native = !!native;
+
+  // ---- Bilingual pre-recorded ElevenLabs voice + device TTS fallback ----
+  let voiceAudio = null;
+  let voiceSeq = 0;
+
+  kw.stopVoice = () => {
+    voiceSeq++;
+    if (voiceAudio) {
+      try {
+        voiceAudio.pause();
+      } catch (e) {}
+      voiceAudio = null;
+    }
+    try {
+      native && native.say && native.say(" ");
+    } catch (e) {}
+  };
+
+  function playMp3(src) {
+    return new Promise((resolve) => {
+      const a = new Audio(src);
+      voiceAudio = a;
+      a.onended = () => resolve(true);
+      a.onerror = () => resolve(false);
+      a.play().catch(() => resolve(false));
+    });
+  }
+
+  function wait(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  // Device TTS (Russian sentence prompts or fallback when mp3 is not recorded yet)
   kw.say = (text) => {
+    voiceSeq++;
+    if (voiceAudio) {
+      try {
+        voiceAudio.pause();
+      } catch (e) {}
+      voiceAudio = null;
+    }
     try {
       native && native.say(text);
     } catch (e) {}
   };
+
+  // Speaks a named item/card cleanly in Russian, then in English ("Апельсин" -> "Orange")
+  // using ElevenLabs recordings in /games/pictures/voice/{ru,en}/<id>.mp3 (or /voice/...).
+  kw.speakWord = async (id, ruText, enText, base = "/games/pictures/voice") => {
+    voiceSeq++;
+    if (voiceAudio) {
+      try {
+        voiceAudio.pause();
+      } catch (e) {}
+      voiceAudio = null;
+    }
+    const my = voiceSeq;
+    const ruOk = id ? await playMp3(base + "/ru/" + id + ".mp3") : false;
+    if (my !== voiceSeq) return;
+    if (!ruOk && ruText) {
+      try {
+        native && native.say(ruText);
+      } catch (e) {}
+      await wait(850);
+      if (my !== voiceSeq) return;
+    } else if (ruOk) {
+      await wait(320);
+      if (my !== voiceSeq) return;
+    }
+    if (id) {
+      await playMp3(base + "/en/" + id + ".mp3");
+    }
+  };
+
   kw.buzz = (ms) => {
     try {
       native
@@ -120,6 +189,14 @@
     splash: () => {
       tone(520, 0, 0.06, "sine", 0.14);
       tone(780, 0.04, 0.08, "sine", 0.1);
+    },
+    sizzle: () => {
+      tone(310, 0, 0.07, "sawtooth", 0.07);
+      tone(690, 0.03, 0.06, "triangle", 0.06);
+    },
+    engine: () => {
+      slide(95, 165, 0.25, "sawtooth", 0.16);
+      tone(130, 0.12, 0.22, "triangle", 0.14);
     },
     ding: () => {
       tone(1047, 0, 0.25, "sine", 0.26);

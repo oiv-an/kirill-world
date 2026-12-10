@@ -137,7 +137,7 @@
     th.style.left = L.bx + L.S / 2 - L.H * 0.04 + "px";
     th.style.top = L.by + L.S / 2 - L.H * 0.04 + "px";
     th.classList.add("on");
-    if (p.say) kw.say(p.say);
+    if (p.say) kw.speakWord("pz-" + p.id, p.say, p.en);
     $("board").onclick = () => {
       if (stage === "intro") scatter();
     };
@@ -281,7 +281,10 @@
     $("full").classList.add("show");
     kw.sound.win();
     setTimeout(
-      () => kw.say(pic.say ? pic.say + "! Молодец!" : "Молодец!"),
+      () =>
+        pic.say
+          ? kw.speakWord("pz-" + pic.id, pic.say, pic.en)
+          : kw.say("Молодец!"),
       700,
     );
     for (let i = 0; i < 3; i++)
