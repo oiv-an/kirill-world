@@ -194,6 +194,10 @@ object KirillWorldServer {
     }
 
     private fun acceptLoop() {
+        // Log the bind failure once (and again only if the error text changes); retry with backoff
+        // 5 s -> 60 s so a busy port does not flood the log every 5 seconds.
+        var lastError: String? = null
+        var delayMs = 5_000L
         while (true) {
             try {
                 ServerSocket().use { server ->
@@ -201,6 +205,8 @@ object KirillWorldServer {
                     server.bind(InetSocketAddress(PORT))
                     boundPort = PORT
                     log("server listening on $PORT")
+                    lastError = null
+                    delayMs = 5_000L
                     while (true) {
                         val socket = server.accept()
                         pool.submit { handle(socket) }
@@ -208,13 +214,17 @@ object KirillWorldServer {
                 }
             } catch (e: Exception) {
                 boundPort = 0
-                // If old standalone ru.ivol.kirillworld still holds :8090, retry quietly every 5 s.
-                log("port $PORT unavailable (${e.message}), retrying in 5s")
+                val msg = e.message ?: e.javaClass.simpleName
+                if (msg != lastError) {
+                    log("port $PORT unavailable ($msg), retrying quietly in background")
+                    lastError = msg
+                }
                 try {
-                    Thread.sleep(5000)
+                    Thread.sleep(delayMs)
                 } catch (_: InterruptedException) {
                     return
                 }
+                delayMs = (delayMs * 2).coerceAtMost(60_000L)
             }
         }
     }
@@ -590,7 +600,7 @@ object KirillWorldServer {
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-          <title>Мир Кирилла</title>
+          <title>Мир ребёнка</title>
           <link rel="stylesheet" href="/common.css" />
           <style>
             body { display: flex; flex-direction: column; }

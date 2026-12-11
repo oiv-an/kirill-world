@@ -549,7 +549,7 @@ class KioskViewModel(app: Application) : AndroidViewModel(app) {
         clearSwitchLock()
         lastSwitchAt = 0L
         currentLockSeconds = 0
-        showWarning("You can switch now")
+        showWarning(ru.ivol.kidtube.ui.tr("Теперь можно переключить", "You can switch now"))
     }
 
     private val lastPrefs = app.getSharedPreferences("kidtube_last", android.content.Context.MODE_PRIVATE)

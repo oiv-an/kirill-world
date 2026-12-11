@@ -73,6 +73,30 @@ class YouTubeApi(private val apiKeyProvider: () -> String) {
             }
         }
 
+    /** Checks a key with a cheap videos.list call (1 unit). Returns null when OK, else an error text. */
+    suspend fun verifyKey(key: String): String? = withContext(Dispatchers.IO) {
+        if (key.isBlank()) return@withContext "The key is empty"
+        val url = "https://www.googleapis.com/youtube/v3/videos".toHttpUrl().newBuilder()
+            .addQueryParameter("part", "id")
+            .addQueryParameter("id", "dQw4w9WgXcQ")
+            .addQueryParameter("key", key)
+            .build()
+        runCatching {
+            http.newCall(Request.Builder().url(url).build()).execute().use { res ->
+                if (res.isSuccessful) return@use null
+                val body = res.body?.string().orEmpty()
+                val err = runCatching { json.parseToJsonElement(body).jsonObject["error"]?.jsonObject }.getOrNull()
+                val reason = err?.get("errors")?.jsonArray?.firstOrNull()?.jsonObject?.str("reason")
+                when (reason) {
+                    "keyInvalid", "badRequest" -> "Google rejected this key. Check that you copied it completely."
+                    "accessNotConfigured" -> "\"YouTube Data API v3\" is not enabled for this key's project (step 3 of the guide). If you just enabled it, wait a minute and try again."
+                    "quotaExceeded" -> null // key is valid, just out of quota today
+                    else -> "Google answered: ${err?.str("message") ?: "HTTP ${res.code}"}"
+                }
+            }
+        }.getOrElse { "Cannot reach Google from the tablet: ${it.message}" }
+    }
+
     private fun JsonObject.str(key: String): String? =
         (this[key] as? kotlinx.serialization.json.JsonPrimitive)?.content
 

@@ -1,0 +1,425 @@
+#boards {
+  position: fixed;
+  left: 1.5vh;
+  top: 16vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  z-index: 20;
+}
+.bt {
+  width: 11vh;
+  height: 11vh;
+  border-radius: 2.5vh;
+  background: #fff;
+  font-size: 6vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0.7vh 0 rgba(35, 64, 92, 0.15);
+  border: 0.5vh solid transparent;
+}
+.bt.on {
+  border-color: #ffb020;
+  background: #fff6dc;
+}
+.bt.locked {
+  opacity: 0.5;
+  font-size: 4.5vh;
+}
+.bt.new {
+  animation: wob 0.6s ease-in-out 4;
+}
+@keyframes wob {
+  50% {
+    transform: scale(1.25) rotate(8deg);
+  }
+}
+
+#board {
+  position: absolute;
+  left: 15vh;
+  right: 2vh;
+  top: 2vh;
+  bottom: 2vh;
+  display: grid;
+  gap: 2.5vh;
+  padding: 2.5vh;
+  border-radius: 4vh;
+  background: repeating-linear-gradient(90deg, #e9b77a 0 3vh, #e2ad6e 3vh 6vh);
+  box-shadow: inset 0 0 0 1.2vh #c98d4b;
+  grid-template-columns: repeat(3, 1fr);
+}
+#board.n3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+#board.n5,
+#board.n6 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+#board.n8 {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+.cell {
+  position: relative;
+  border-radius: 3vh;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  overflow: hidden;
+}
+.cell.did::after {
+  content: "⭐";
+  position: absolute;
+  right: 1vh;
+  top: 0.5vh;
+  font-size: 3.5vh;
+}
+
+/* button */
+.w-btn {
+  width: min(28vh, 80%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    0 1.4vh 0 rgba(0, 0, 0, 0.25),
+    inset 0 -1vh 0 rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10vh;
+}
+.w-btn.press {
+  animation: press 0.35s;
+}
+.w-btn.press span {
+  animation: hop 0.5s;
+  display: inline-block;
+}
+@keyframes press {
+  30% {
+    transform: translateY(1.2vh) scale(0.94);
+    box-shadow: 0 0.2vh 0 rgba(0, 0, 0, 0.25);
+    filter: brightness(1.3);
+  }
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-5vh) scale(1.3);
+  }
+}
+
+/* lamp + toggle */
+.w-lamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+}
+.bulb {
+  width: 16vh;
+  height: 16vh;
+  border-radius: 50%;
+  background: #8e8e93;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9vh;
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition: all 0.2s;
+}
+.w-lamp.on .bulb {
+  background: var(--c);
+  filter: none;
+  opacity: 1;
+  box-shadow: 0 0 6vh 2vh var(--c);
+}
+.toggle {
+  width: 9vh;
+  height: 15vh;
+  border-radius: 4.5vh;
+  background: #48484a;
+  position: relative;
+  box-shadow: inset 0 0 0 0.6vh #2c2c2e;
+}
+.toggle i {
+  position: absolute;
+  left: 1vh;
+  right: 1vh;
+  bottom: 1vh;
+  height: 6.5vh;
+  border-radius: 50%;
+  background: #f2f2f7;
+  transition: bottom 0.15s;
+}
+.toggle.on,
+.w-lamp.on .toggle {
+  background: #34c759;
+}
+.toggle.on i,
+.w-lamp.on .toggle i {
+  bottom: 7.5vh;
+}
+
+/* slider */
+.w-slider {
+  width: 12vh;
+  height: 80%;
+  border-radius: 6vh;
+  background: #fff;
+  position: relative;
+  overflow: visible;
+  box-shadow: inset 0 0 0 0.6vh rgba(0, 0, 0, 0.1);
+}
+.w-slider .fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  border-radius: 6vh;
+}
+.w-slider .knob {
+  position: absolute;
+  left: -2vh;
+  bottom: -6vh;
+  width: 16vh;
+  height: 12vh;
+  border-radius: 3vh;
+  background: #fff;
+  box-shadow: 0 0.8vh 0 rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7vh;
+}
+
+/* dial */
+.w-dial {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2vh;
+}
+.w-dial .face {
+  width: 22vh;
+  height: 22vh;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 1vh 0 rgba(0, 0, 0, 0.25);
+}
+.w-dial .face b {
+  position: absolute;
+  left: 50%;
+  top: 1.5vh;
+  width: 3vh;
+  height: 8vh;
+  margin-left: -1.5vh;
+  border-radius: 1.5vh;
+  background: #fff;
+}
+.w-dial .spin {
+  font-size: 11vh;
+}
+
+/* door */
+.w-door {
+  position: relative;
+  width: 24vh;
+  height: 30vh;
+  perspective: 80vh;
+}
+.w-door .inside {
+  position: absolute;
+  inset: 0;
+  background: #fffbe6;
+  border-radius: 2vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14vh;
+}
+.w-door .leaf {
+  position: absolute;
+  inset: 0;
+  border-radius: 2vh;
+  transform-origin: left center;
+  transition: transform 0.6s;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 2vh;
+  font-size: 5vh;
+  box-shadow: 0 1vh 0 rgba(0, 0, 0, 0.2);
+}
+.w-door.open .leaf {
+  transform: rotateY(-115deg);
+}
+.w-door .leaf.shake {
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-1vh);
+  }
+  75% {
+    transform: translateX(1vh);
+  }
+}
+.w-door .bolt {
+  position: absolute;
+  right: -3vh;
+  top: 45%;
+  width: 14vh;
+  height: 6vh;
+  border-radius: 3vh;
+  background: #c7c7cc;
+  z-index: 3;
+  box-shadow: 0 0.5vh 0 rgba(0, 0, 0, 0.3);
+}
+.w-door .bolt i {
+  position: absolute;
+  left: 0.8vh;
+  top: 0.8vh;
+  width: 4.4vh;
+  height: 4.4vh;
+  border-radius: 50%;
+  background: #636366;
+  transition: left 0.2s;
+}
+.w-door .bolt.open i {
+  left: 8.8vh;
+  background: #34c759;
+}
+.w-door .bolt.hint {
+  animation: wob 0.5s 3;
+}
+.w-door.open .bolt {
+  opacity: 0.4;
+}
+
+/* rocket */
+.w-rocket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5vh;
+  height: 100%;
+  justify-content: flex-end;
+  padding-bottom: 2vh;
+}
+.w-rocket .pad {
+  font-size: 12vh;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+.w-rocket.fly .rk {
+  animation: launch 2.4s ease-in forwards;
+}
+@keyframes launch {
+  15% {
+    transform: translateX(-0.6vh);
+  }
+  20% {
+    transform: translateX(0.6vh);
+  }
+  100% {
+    transform: translateY(-120vh);
+  }
+}
+.w-rocket .row {
+  display: flex;
+  gap: 2vh;
+}
+.w-rocket .row .toggle {
+  height: 11vh;
+  width: 7vh;
+}
+.w-rocket .row .toggle i {
+  height: 4.5vh;
+}
+.w-rocket .row .toggle.on i {
+  bottom: 5.5vh;
+}
+.w-rocket .row.hint {
+  animation: wob 0.5s 2;
+}
+.w-rocket .go {
+  width: 14vh;
+  height: 9vh;
+  border-radius: 2vh;
+  background: #8e8e93;
+  color: #fff;
+  font-size: 6vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.w-rocket .go.ready {
+  background: #ff3b30;
+  animation: wob 0.8s infinite;
+}
+
+/* crank */
+.w-crank {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.w-crank .gear {
+  position: absolute;
+  font-size: 12vh;
+  top: 6%;
+}
+.w-crank .g1 {
+  left: 12%;
+}
+.w-crank .g2 {
+  left: 42%;
+  top: 14%;
+  font-size: 9vh;
+}
+.w-crank .road {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 6%;
+  height: 10vh;
+  border-radius: 2vh;
+  background: #48484a;
+}
+.w-crank .car {
+  position: absolute;
+  bottom: 0.5vh;
+  left: 0;
+  font-size: 8vh;
+  transform: translateX(-50%) scaleX(-1);
+}
+.w-crank .handle {
+  position: absolute;
+  right: 8%;
+  top: 14%;
+  width: 18vh;
+  height: 18vh;
+  border-radius: 50%;
+  background: #ff9500;
+  box-shadow: 0 1vh 0 rgba(0, 0, 0, 0.25);
+}
+.w-crank .handle i {
+  position: absolute;
+  left: 50%;
+  top: -2vh;
+  width: 6vh;
+  height: 6vh;
+  margin-left: -3vh;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.5vh 0 rgba(0, 0, 0, 0.3);
+}

@@ -56,6 +56,7 @@ class KidTubeServerService : Service() {
                 OfflineLibrary.init(applicationContext)
                 ru.ivol.kidtube.games.KirillWorldServer.startOnce(applicationContext)
                 val store = CollectionStore(applicationContext).apply { load() }
+                ru.ivol.kidtube.ui.Tr.lang = store.data.settings.childLanguage
                 val youtube = YouTubeApi { store.data.settings.youtubeApiKey.ifBlank { DEFAULT_API_KEY } }
                 val hub = Hub(store, scope)
                 val actions = PanelActions(store, youtube, hub)

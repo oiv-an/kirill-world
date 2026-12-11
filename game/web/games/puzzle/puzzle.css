@@ -7,16 +7,34 @@ section[hidden],
 #picker {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3vh 3vh 3vh 16vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 4vh 3vh 6vh 16vh;
 }
 .pick-grid {
   display: grid;
-  grid-template-columns: repeat(4, 28vh);
+  grid-template-columns: repeat(auto-fill, 28vh);
   grid-auto-rows: 28vh;
   gap: 3vh;
+  justify-content: center;
+}
+#lvl {
+  position: fixed;
+  left: 50%;
+  top: 0.6vh;
+  transform: translateX(-50%);
+  font-size: 4vh;
+  letter-spacing: 0.4vh;
+  z-index: 50;
+  pointer-events: none;
+  filter: drop-shadow(0 0.3vh 0.2vh rgba(0, 0, 0, 0.15));
+}
+#board[data-lines="0.5"] .cell {
+  border-color: rgba(35, 64, 92, 0.1);
+}
+#board[data-lines="0"] .cell {
+  border-color: transparent;
 }
 .pick {
   position: relative;

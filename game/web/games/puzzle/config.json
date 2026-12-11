@@ -64,6 +64,147 @@
       "id": "fish",
       "say": "Рыбка",
       "en": "fish"
+    },
+    {
+      "id": "helicopter",
+      "say": "Вертолёт",
+      "en": "helicopter"
+    },
+    {
+      "id": "dumptruck",
+      "say": "Самосвал",
+      "en": "dump truck"
+    },
+    {
+      "id": "crane",
+      "say": "Подъёмный кран",
+      "en": "crane"
+    },
+    {
+      "id": "police",
+      "say": "Полицейская машина",
+      "en": "police car"
+    },
+    {
+      "id": "ambulance",
+      "say": "Скорая помощь",
+      "en": "ambulance"
+    },
+    {
+      "id": "ship",
+      "say": "Корабль",
+      "en": "ship"
+    },
+    {
+      "id": "submarine",
+      "say": "Подводная лодка",
+      "en": "submarine"
+    },
+    {
+      "id": "motorbike",
+      "say": "Мотоцикл",
+      "en": "motorbike"
+    },
+    {
+      "id": "racecar",
+      "say": "Гоночная машина",
+      "en": "race car"
+    },
+    {
+      "id": "balloon",
+      "say": "Воздушный шар",
+      "en": "hot air balloon"
+    },
+    {
+      "id": "garbagetruck",
+      "say": "Мусоровоз",
+      "en": "garbage truck"
+    },
+    {
+      "id": "bulldozer",
+      "say": "Бульдозер",
+      "en": "bulldozer"
+    },
+    {
+      "id": "lion",
+      "say": "Лев",
+      "en": "lion"
+    },
+    {
+      "id": "elephant",
+      "say": "Слонёнок",
+      "en": "baby elephant"
+    },
+    {
+      "id": "giraffe",
+      "say": "Жираф",
+      "en": "giraffe"
+    },
+    {
+      "id": "monkey",
+      "say": "Обезьянка",
+      "en": "monkey"
+    },
+    {
+      "id": "penguin",
+      "say": "Пингвин",
+      "en": "penguin"
+    },
+    {
+      "id": "owl",
+      "say": "Сова",
+      "en": "owl"
+    },
+    {
+      "id": "cow",
+      "say": "Корова",
+      "en": "cow"
+    },
+    {
+      "id": "horse",
+      "say": "Лошадка",
+      "en": "horse"
+    },
+    {
+      "id": "duck",
+      "say": "Утёнок",
+      "en": "duckling"
+    },
+    {
+      "id": "rabbit",
+      "say": "Зайчик",
+      "en": "bunny"
+    },
+    {
+      "id": "turtle",
+      "say": "Черепаха",
+      "en": "turtle"
+    },
+    {
+      "id": "butterfly",
+      "say": "Бабочка",
+      "en": "butterfly"
+    },
+    {
+      "id": "ladybug",
+      "say": "Божья коровка",
+      "en": "ladybug"
+    },
+    {
+      "id": "octopus",
+      "say": "Осьминог",
+      "en": "octopus"
+    },
+    {
+      "id": "unicorn",
+      "say": "Единорог",
+      "en": "unicorn"
+    },
+    {
+      "id": "castle",
+      "say": "Замок",
+      "en": "castle"
     }
-  ]
+  ],
+  "wrongHint": 2
 }

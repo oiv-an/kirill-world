@@ -193,6 +193,7 @@ class Hub(
     fun resetDay() { TabletSession.resetDay(); broadcastSession() }
     fun onSettingsChanged() {
         TabletSession.configureDay(store.data.settings.dailyLimitMinutes)
+        ru.ivol.kidtube.ui.Tr.lang = store.data.settings.childLanguage
         broadcastSession()
     }
     @Synchronized fun startSession(minutes: Int) {

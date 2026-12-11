@@ -8,9 +8,76 @@
     snap: 0.55,
     glowOnDrag: true,
     trayScale: 0.85,
+    wrongHint: 2, // wrong drops of one piece before the finger shows its place
+    // Adaptive difficulty: more pieces = fewer hints.
+    // ghost = faded picture under the board, lines = cell outlines (1 full, 0.5 faint, 0 none),
+    // hint = idle seconds before the finger hint (0 = never), snap = snap radius in piece sizes.
+    levels: [
+      {
+        grid: 2,
+        ghost: 0.3,
+        lines: 1,
+        glow: true,
+        snap: 0.6,
+        hint: 6,
+        intro: 1,
+      },
+      {
+        grid: 3,
+        ghost: 0.22,
+        lines: 1,
+        glow: true,
+        snap: 0.55,
+        hint: 7,
+        intro: 1,
+      },
+      {
+        grid: 4,
+        ghost: 0.12,
+        lines: 1,
+        glow: true,
+        snap: 0.45,
+        hint: 12,
+        intro: 1,
+      },
+      {
+        grid: 5,
+        ghost: 0.06,
+        lines: 0.5,
+        glow: false,
+        snap: 0.4,
+        hint: 20,
+        intro: 1,
+      },
+      {
+        grid: 6,
+        ghost: 0,
+        lines: 0.5,
+        glow: false,
+        snap: 0.35,
+        hint: 30,
+        intro: 1,
+      },
+      {
+        grid: 7,
+        ghost: 0,
+        lines: 0,
+        glow: false,
+        snap: 0.32,
+        hint: 0,
+        intro: 1,
+      },
+    ],
     pics: [],
   };
   let cfg = DEFAULTS;
+  let lv = null; // current level settings
+  let stats = { wrong: 0, hints: 0, t0: 0 }; // per-round counters (debug)
+  // Level is per picture: every picture starts at level 1, each solve re-scatters
+  // the same picture into more pieces until the last level.
+  let level = 1;
+  const getLevel = () => level;
+  const setLevel = (v) => (level = Math.min(cfg.levels.length, Math.max(1, v)));
   let pic = null; // current picture {id, title, src}
   let pieces = []; // {el, r, c, placed, slot}
   let L = null; // layout numbers
@@ -45,6 +112,17 @@
       const d = document.createElement("div");
       d.className = "pick";
       d.style.backgroundImage = "url('" + p.src + "')";
+      // Hide pictures whose image is not generated yet.
+      if (p.ok === false) continue;
+      if (p.ok === undefined) {
+        const probe = new Image();
+        probe.onload = () => (p.ok = true);
+        probe.onerror = () => {
+          p.ok = false;
+          d.remove();
+        };
+        probe.src = p.src;
+      }
       if (done[p.id]) d.innerHTML = '<span class="star">⭐</span>';
       d.onclick = () => {
         kw.sound.tap();
@@ -52,13 +130,21 @@
       };
       grid.appendChild(d);
     }
+    $("lvl").textContent = "";
   }
+
+  function showLevel() {
+    const n = getLevel(),
+      max = cfg.levels.length;
+    $("lvl").textContent = "⭐".repeat(n) + "☆".repeat(max - n);
+  }
+  let autoTimer = 0;
 
   // ---------------------------------------------------------------- layout
   function layout() {
     const W = innerWidth,
       H = innerHeight,
-      n = cfg.grid;
+      n = lv.grid;
     const S = Math.floor(Math.min(H * 0.86, W * 0.46) / n) * n;
     const size = S / n;
     const bx = Math.round((W - S) / 2),
@@ -77,21 +163,30 @@
     const count = n * n,
       leftCount = Math.floor(count / 2),
       rightCount = count - leftCount;
-    // Each side: a 2-column grid of non-overlapping slots; piece scale shrinks to fit.
-    const cols = 2;
+    // Each side: a grid of non-overlapping slots; column count is chosen for the biggest pieces.
     const sideW = bx - H * 0.02;
     const areas = [
       { x0: H * 0.01, top: H * 0.17, k: leftCount },
       { x0: bx + S + H * 0.01, top: H * 0.03, k: rightCount },
     ];
-    let fit = cfg.trayScale;
+    const fitFor = (cols) => {
+      let fit = cfg.trayScale;
+      for (const a of areas) {
+        const rows = Math.ceil(a.k / cols);
+        const cw = sideW / cols,
+          ch = (H - a.top - H * 0.03) / rows;
+        fit = Math.min(fit, (Math.min(cw, ch) * 0.9) / size);
+      }
+      return fit;
+    };
+    let cols = 1;
+    for (let c = 2; c <= 5; c++) if (fitFor(c) > fitFor(cols) + 0.001) cols = c;
     for (const a of areas) {
       a.rows = Math.ceil(a.k / cols);
       a.cw = sideW / cols;
       a.ch = (H - a.top - H * 0.03) / a.rows;
-      fit = Math.min(fit, (Math.min(a.cw, a.ch) * 0.9) / size);
     }
-    L.tray = fit;
+    L.tray = fitFor(cols);
     const slots = [];
     for (const a of areas)
       for (let i = 0; i < a.k; i++) {
@@ -115,17 +210,25 @@
 
   function putInTray(p) {
     const s = L.slots[p.slot];
+    // Stale timers from a previous round may still fire after a restart.
+    if (!s || !pieces.includes(p)) return;
     place(p, s.x, s.y, L.tray, p.rot);
   }
 
   // ---------------------------------------------------------------- game
-  function start(p) {
+  function start(p, lvl) {
     pic = p;
     stage = "intro";
+    setLevel(lvl || 1);
+    lv = Object.assign({}, cfg.levels[getLevel() - 1]);
+    stats = { wrong: 0, hints: 0, t0: Date.now() };
     $("picker").hidden = true;
     $("play").hidden = false;
     $("winBar").hidden = true;
     $("full").className = "";
+    $("ghost").style.opacity = lv.ghost;
+    $("board").dataset.lines = String(lv.lines);
+    showLevel();
     layout();
     buildCells();
     $("pieces").innerHTML = "";
@@ -230,7 +333,7 @@
       place(p, e.clientX - dx, e.clientY - dy, 1.06, 0);
       kw.sound.pick();
       clearHints();
-      if (cfg.glowOnDrag) glow(p, true);
+      if (lv.glow) glow(p, true);
       void rect;
     });
     p.el.addEventListener("pointermove", (e) => {
@@ -246,10 +349,19 @@
       const x = parseFloat(p.el.style.left),
         y = parseFloat(p.el.style.top);
       const home = cellPos(p);
-      if (Math.hypot(x - home.x, y - home.y) < L.size * cfg.snap) snap(p);
+      if (Math.hypot(x - home.x, y - home.y) < L.size * lv.snap) snap(p);
       else {
         putInTray(p);
-        if (!moved) {
+        if (moved) {
+          stats.wrong++;
+          p.wrong = (p.wrong || 0) + 1;
+        }
+        // Two wrong drops of the same piece -> show where it goes (all levels).
+        if (moved && p.wrong >= cfg.wrongHint) {
+          kw.sound.back();
+          p.wrong = 0;
+          setTimeout(() => showHand(p), 300);
+        } else if (!moved) {
           // A tap without dragging: show where this piece goes.
           p.el.classList.remove("wiggle");
           void p.el.offsetWidth;
@@ -292,9 +404,20 @@
     setTimeout(() => {
       $("winBar").hidden = false;
     }, 1200);
+    // Same picture falls apart into more pieces by itself.
+    clearTimeout(autoTimer);
+    if (level < cfg.levels.length) {
+      const same = pic;
+      autoTimer = setTimeout(() => {
+        if (stage === "win" && pic === same) start(pic, level + 1);
+      }, 4500);
+    }
   }
 
+  // ▶ after a win: same picture, more pieces; after the last level, a new picture.
   function next() {
+    clearTimeout(autoTimer);
+    if (pic && level < cfg.levels.length) return start(pic, level + 1);
     const done = solved();
     const list = cfg.pics.filter((p) => p.id !== pic.id);
     const fresh = list.filter((p) => !done[p.id]);
@@ -319,16 +442,17 @@
 
   function armIdle() {
     clearTimeout(idleTimer);
-    if (stage !== "play" || !cfg.hintDelay) return;
+    if (stage !== "play" || !lv.hint) return;
     idleTimer = setTimeout(() => {
       const left = pieces.filter((p) => !p.placed);
       if (left.length) showHand(left[Math.floor(Math.random() * left.length)]);
-    }, cfg.hintDelay * 1000);
+    }, lv.hint * 1000);
   }
 
   // Finger travels from the piece to its place, the place glows.
   function showHand(p) {
     clearHints();
+    stats.hints++;
     const hand = $("hand");
     const from = L.slots[p.slot],
       to = cellPos(p);
@@ -445,7 +569,31 @@
     get cfg() {
       return cfg;
     },
-    start: (id) => start(cfg.pics.find((p) => p.id === id) || cfg.pics[0]),
+    get stats() {
+      return stats;
+    },
+    get level() {
+      return getLevel();
+    },
+    set level(v) {
+      setLevel(v);
+      showLevel();
+    },
+    start: (id, lvl) =>
+      start(cfg.pics.find((p) => p.id === id) || cfg.pics[0], lvl),
+    next: () => next(),
+    wrong: () => {
+      // Simulate a wrong drop of the first free piece (debug).
+      const p = pieces.find((q) => !q.placed);
+      if (!p) return 0;
+      stats.wrong++;
+      p.wrong = (p.wrong || 0) + 1;
+      if (p.wrong >= cfg.wrongHint) {
+        p.wrong = 0;
+        showHand(p);
+      }
+      return p.wrong;
+    },
     tapIntro: () => stage === "intro" && scatter(),
     solveOne: () => {
       const p = pieces.find((q) => !q.placed);

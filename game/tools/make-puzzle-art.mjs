@@ -46,6 +46,53 @@ export const PICS = [
   ],
   ["tractor", "a green farm tractor in a field with a red barn behind"],
   ["bus", "a yellow school bus on a road with trees and blue sky"],
+  // Batch 2 (2026-12-10): more variety so the child does not repeat the same set.
+  ["helicopter", "a red rescue helicopter flying over green hills and a lake"],
+  [
+    "dumptruck",
+    "an orange dump truck carrying a pile of sand on a construction road",
+  ],
+  [
+    "crane",
+    "a tall yellow tower crane lifting a blue block next to a building",
+  ],
+  [
+    "police",
+    "a friendly blue and white police car on a city street with trees",
+  ],
+  ["ambulance", "a white ambulance car with red stripes on a sunny street"],
+  ["ship", "a big red and white ship sailing on blue sea waves with seagulls"],
+  ["submarine", "a yellow submarine under the sea with fish and coral"],
+  ["motorbike", "a shiny red motorbike on a country road with sunflowers"],
+  ["racecar", "a green race car on a racetrack with checkered flags"],
+  ["balloon", "a striped hot air balloon floating above fields and a river"],
+  ["garbagetruck", "a green garbage truck on a clean street with houses"],
+  [
+    "bulldozer",
+    "a yellow bulldozer pushing a pile of dirt on a construction site",
+  ],
+  ["lion", "a friendly smiling lion with a big golden mane on the savanna"],
+  ["elephant", "a cute gray baby elephant splashing water near a pond"],
+  [
+    "giraffe",
+    "a tall spotted giraffe eating leaves from a tree under blue sky",
+  ],
+  ["monkey", "a playful brown monkey hanging on a jungle vine with bananas"],
+  ["penguin", "a cute penguin standing on ice with snowy mountains behind"],
+  ["owl", "a round friendly owl sitting on a tree branch under the moon"],
+  ["cow", "a black and white cow on a green farm meadow with a red barn"],
+  ["horse", "a brown horse running across a green meadow with flowers"],
+  ["duck", "a yellow duckling swimming in a blue pond with water lilies"],
+  ["rabbit", "a fluffy white bunny with a carrot in a flower garden"],
+  ["turtle", "a smiling green sea turtle swimming in clear blue water"],
+  ["butterfly", "a big colorful butterfly on a pink flower in a garden"],
+  ["ladybug", "a red ladybug with black spots on a big green leaf"],
+  ["octopus", "a friendly purple octopus waving on the sandy sea floor"],
+  [
+    "unicorn",
+    "a white unicorn with a rainbow mane on a green hill with a rainbow",
+  ],
+  ["castle", "a colorful fairy-tale castle with flags on a green hill"],
 ];
 
 async function generate(prompt) {
@@ -92,11 +139,15 @@ const jobs = PICS.filter(([id]) => !only.length || only.includes(id)).filter(
     process.env.FORCE === "1" || !fs.existsSync(path.join(OUT, id + ".jpg")),
 );
 let fails = 0;
-// Two parallel requests: faster, still gentle on the proxy.
+// One request at a time with a pause between them (Ivan 2026-12-10: do not go fast).
+const PAUSE_MS = Number(process.env.ART_PAUSE_MS || 4000);
 const queue = [...jobs];
+console.log("to generate:", queue.length);
 await Promise.all(
-  [0, 1].map(async () => {
+  [0].map(async () => {
     while (queue.length) {
+      if (queue.length < jobs.length)
+        await new Promise((r) => setTimeout(r, PAUSE_MS));
       const [id, subject] = queue.shift();
       const png = path.join(OUT, id + ".png"),
         jpg = path.join(OUT, id + ".jpg");

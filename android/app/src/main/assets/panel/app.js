@@ -156,6 +156,21 @@ $$("nav.tabs button").forEach((btn) => {
   });
 });
 
+function openView(view) {
+  $(`nav.tabs button[data-view="${view}"]`)?.click();
+}
+
+// Banner on the Sources tab when the tablet has no YouTube key at all
+api("/state")
+  .then((s) => {
+    const b = $("#youtubeKeyBanner");
+    if (b && s.youtubeKey) b.style.display = s.youtubeKey.set ? "none" : "";
+  })
+  .catch(() => {});
+$("#youtubeKeyBannerBtn")?.addEventListener("click", () =>
+  openView("settings"),
+);
+
 function onViewOpened(view) {
   if (view === "playlists") window.loadPlaylists();
   if (view === "pending") loadPending();
@@ -849,6 +864,7 @@ async function loadProblems() {
 async function loadSettings() {
   const state = await api("/state");
   $("#sortOrder").value = state.settings.feedSortOrder;
+  $("#childLanguage").value = state.settings.childLanguage || "ru";
   $("#dailyLimit").value = state.settings.dailyLimitMinutes;
   $("#switchLock").value = state.settings.switchLockSeconds ?? 60;
   $("#settingsSessionMinutes").value = state.settings.sessionMinutes || 30;
@@ -861,6 +877,8 @@ async function loadSettings() {
       (d.dayExhausted ? " — done for today" : "")
     : `Watched today ${m(d.dayWatched)} min`;
 
+  renderYoutubeKey(state.youtubeKey);
+
   $("#connectionInfo").innerHTML = `
     The panel runs on the tablet itself: <b>${location.hostname}:${location.port || 80}</b><br />
     YouTube API quota used: ${state.quotaUsed} of 10000 units.`;
@@ -872,6 +890,7 @@ $("#saveSettingsBtn").addEventListener("click", async () => {
       method: "PATCH",
       body: JSON.stringify({
         feedSortOrder: $("#sortOrder").value,
+        childLanguage: $("#childLanguage").value,
         dailyLimitMinutes: $("#dailyLimit").value,
         switchLockSeconds: $("#switchLock").value,
         sessionMinutes: $("#settingsSessionMinutes").value,
@@ -885,6 +904,96 @@ $("#saveSettingsBtn").addEventListener("click", async () => {
     showMessage($("#settingsMessage"), "Saved", "ok");
   } catch (err) {
     showMessage($("#settingsMessage"), err.message, "err");
+  }
+});
+
+// --- YouTube key ---
+
+function renderYoutubeKey(k) {
+  const el = $("#youtubeKeyStatus");
+  if (!el || !k) return;
+  if (k.own) {
+    el.innerHTML = `✅ Your key is saved (<code>${k.masked}</code>). Channels and playlists update automatically.`;
+  } else if (k.builtIn) {
+    el.innerHTML =
+      "✅ A built-in key is used. You can paste your own key to replace it.";
+  } else {
+    el.innerHTML =
+      "⚠️ <b>No key yet.</b> Without it KidTube cannot add or refresh channels and playlists. " +
+      "Follow the guide below — it takes about 5 minutes and is free.";
+    $("#youtubeKeyGuide").open = true;
+  }
+  $("#youtubeKeyRemoveBtn").style.display = k.own ? "" : "none";
+  const banner = $("#youtubeKeyBanner");
+  if (banner) banner.style.display = k.set ? "none" : "";
+}
+
+async function saveYoutubeKey(key) {
+  const msg = $("#youtubeKeyMessage");
+  const btn = $("#youtubeKeySaveBtn");
+  btn.disabled = true;
+  showMessage(
+    msg,
+    key ? "Checking the key with Google..." : "Removing...",
+    "warn",
+  );
+  try {
+    const r = await api("/youtube/key", {
+      method: "POST",
+      body: JSON.stringify({ key }),
+    });
+    $("#youtubeKeyInput").value = "";
+    renderYoutubeKey(r.youtubeKey);
+    showMessage(msg, key ? "The key works and is saved" : "Key removed", "ok");
+  } catch (err) {
+    showMessage(msg, err.message, "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$("#youtubeKeySaveBtn").addEventListener("click", () => {
+  const key = $("#youtubeKeyInput").value.trim();
+  if (!key)
+    return showMessage($("#youtubeKeyMessage"), "Paste the key first", "err");
+  saveYoutubeKey(key);
+});
+$("#youtubeKeyRemoveBtn").addEventListener("click", () => {
+  if (confirm("Remove the YouTube key from this tablet?")) saveYoutubeKey("");
+});
+
+// --- Collection file ---
+
+$("#collectionImportBtn").addEventListener("click", () =>
+  $("#collectionImportFile").click(),
+);
+$("#collectionImportFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const msg = $("#collectionMessage");
+  try {
+    const text = await file.text();
+    try {
+      JSON.parse(text);
+    } catch {
+      throw new Error("This is not a KidTube collection file");
+    }
+    if (
+      !confirm(
+        `Replace the current collection with "${file.name}"? The current one stays in the backups.`,
+      )
+    )
+      return;
+    const r = await api("/backups/import", { method: "POST", body: text });
+    showMessage(
+      msg,
+      `Loaded: ${r.sources} channels/sources, ${r.videos} videos, ${r.playlists} playlists`,
+      "ok",
+    );
+    loadSettings();
+  } catch (err) {
+    showMessage(msg, err.message, "err");
   }
 });
 

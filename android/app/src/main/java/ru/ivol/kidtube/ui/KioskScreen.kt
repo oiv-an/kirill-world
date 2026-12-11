@@ -55,12 +55,12 @@ import ru.ivol.kidtube.KioskUiState
 import ru.ivol.kidtube.data.FeedGroup
 import ru.ivol.kidtube.data.FeedVideo
 
-private val Background = Color(0xFF0E1014)
+internal val Background = Color(0xFF0E1014)
 private val Panel = Color(0xFF171A21)
 private val Card = Color(0xFF1E222C)
-private val TextPrimary = Color(0xFFECEFF6)
-private val TextMuted = Color(0xFF8A93A8)
-private val Accent = Color(0xFF4A9EFF)
+internal val TextPrimary = Color(0xFFECEFF6)
+internal val TextMuted = Color(0xFF8A93A8)
+internal val Accent = Color(0xFF4A9EFF)
 private val Success = Color(0xFF3ECF8E)
 
 @Composable
@@ -157,7 +157,7 @@ fun KioskScreen(
                     ) {
                         Icon(
                             if (feedOpen) Icons.Default.Fullscreen else Icons.Default.Menu,
-                            contentDescription = if (feedOpen) "Full screen" else "Cartoon list",
+                            contentDescription = if (feedOpen) tr("Во весь экран", "Full screen") else tr("Список мультиков", "Cartoon list"),
                             tint = Color.White,
                             modifier = Modifier.size(30.dp),
                         )
@@ -212,6 +212,18 @@ fun KioskScreen(
             }
         }
 
+        // Empty library (fresh public install): parent onboarding with panel link + QR code.
+        // Waits for the local server connection so it does not flash while the feed is loading.
+        if (state.connected && state.feed.allVideos.isEmpty() && state.currentVideoId == null &&
+            !state.musicActive
+        ) {
+            SetupScreen(
+                port = ru.ivol.kidtube.server.KidTubeServerService.PORT,
+                onOpenGames = onOpenGames,
+                modifier = Modifier.background(Background),
+            )
+        }
+
         // Embedded "Мир Кирилла" hub & games layer (kept alive inside KioskActivity, covers cartoons when in gamesMode)
         if (state.gamesMode) {
             AndroidView(
@@ -231,7 +243,7 @@ fun KioskScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text("♫ Music", color = Accent, fontSize = 42.sp, fontWeight = FontWeight.Bold)
+                    Text(tr("♫ Музыка", "♫ Music"), color = Accent, fontSize = 42.sp, fontWeight = FontWeight.Bold)
                     Text(state.currentTitle.orEmpty(), color = TextPrimary, fontSize = 24.sp, maxLines = 3)
                     Text(
                         state.errorMessage ?: "Started by parent · cartoon time is not used",
@@ -342,7 +354,7 @@ private fun FeedPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "What shall we watch",
+                    tr("Что посмотрим?", "What shall we watch"),
                     color = TextPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -368,7 +380,7 @@ private fun FeedPanel(
             if (state.feed.groups.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        "Nothing here yet",
+                        tr("Пока ничего нет", "Nothing here yet"),
                         color = TextMuted,
                         fontSize = 15.sp,
                     )
@@ -438,7 +450,7 @@ private fun VideoRow(
                 if (video.watched) {
                     Icon(
                         Icons.Default.CheckCircle,
-                        contentDescription = "Already watched",
+                        contentDescription = tr("Уже смотрели", "Already watched"),
                         tint = Success,
                         modifier = Modifier.padding(4.dp).size(18.dp),
                     )
@@ -485,8 +497,8 @@ private fun PlayerPlaceholder(state: KioskUiState) {
             Spacer(Modifier.height(14.dp))
             Text(
                 text = state.errorMessage ?: if (state.feed.allVideos.isEmpty())
-                    "No new videos available. Ask a parent to add more"
-                else "Pick a cartoon on the left",
+                    tr("Новых мультиков нет. Попроси родителей добавить ещё", "No new videos available. Ask a parent to add more")
+                else tr("Выбери мультик слева", "Pick a cartoon on the left"),
                 color = if (state.errorMessage != null) Color(0xFFFF8080) else TextMuted,
                 fontSize = 17.sp,
             )
@@ -537,7 +549,7 @@ private fun TimeUpOverlay(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                when { dayOver -> "No more cartoons today"; hadVideo -> "Time is up"; else -> "Cartoons are off for now" },
+                when { dayOver -> tr("На сегодня мультики всё", "No more cartoons today"); hadVideo -> tr("Время вышло", "Time is up"); else -> tr("Мультики пока выключены", "Cartoons are off for now") },
                 color = TextPrimary,
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
@@ -545,8 +557,8 @@ private fun TimeUpOverlay(
             Spacer(Modifier.height(14.dp))
             Text(
                 if (extensionSeconds > 0) "You can continue $extensionsLeft more ${timesWord(extensionsLeft)} today"
-                else if (dayOver) "See you tomorrow!"
-                else "Ask Dad to turn on more",
+                else if (dayOver) tr("До завтра!", "See you tomorrow!")
+                else tr("Попроси родителей включить ещё", "Ask a parent to turn on more"),
                 color = TextMuted,
                 fontSize = 22.sp,
             )

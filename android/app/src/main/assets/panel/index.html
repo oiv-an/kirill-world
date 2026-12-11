@@ -238,6 +238,17 @@
     <main>
       <!-- Sources -->
       <section class="view active" id="view-sources">
+        <div
+          class="message show warn"
+          id="youtubeKeyBanner"
+          style="display: none; margin-bottom: 14px"
+        >
+          ⚠️ No YouTube key on this tablet yet: channels and playlists cannot be
+          added or refreshed.
+          <button class="small primary" id="youtubeKeyBannerBtn" type="button">
+            Set up the key
+          </button>
+        </div>
         <div class="add-form">
           <div class="add-row">
             <input
@@ -539,6 +550,13 @@
       <section class="view" id="view-settings">
         <div class="add-form" style="max-width: 520px">
           <div class="field">
+            <label for="childLanguage">Child screen language</label>
+            <select id="childLanguage">
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="sortOrder">Video order in the feed</label>
             <select id="sortOrder">
               <option value="newest">Newest first</option>
@@ -598,6 +616,116 @@
           </div>
           <button class="primary" id="saveSettingsBtn">Save</button>
           <div class="message" id="settingsMessage"></div>
+        </div>
+
+        <div
+          class="add-form"
+          style="max-width: 520px; margin-top: 18px"
+          id="youtubeKeyCard"
+        >
+          <h3 style="margin-top: 0; font-size: 14px">YouTube API key</h3>
+          <div class="hint" id="youtubeKeyStatus">Loading...</div>
+          <div class="field" style="margin-top: 10px">
+            <label for="youtubeKeyInput">Paste your key</label>
+            <input
+              type="text"
+              id="youtubeKeyInput"
+              placeholder="AIza..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button class="primary" id="youtubeKeySaveBtn">
+              Check and save
+            </button>
+            <button id="youtubeKeyRemoveBtn">Remove key</button>
+          </div>
+          <div class="message" id="youtubeKeyMessage"></div>
+          <details style="margin-top: 12px" id="youtubeKeyGuide">
+            <summary style="cursor: pointer; font-weight: 600">
+              How to get a free key (5 minutes)
+            </summary>
+            <div class="hint">
+              KidTube reads channels and playlists through the official YouTube
+              Data API. Google gives every account a free daily quota (10 000
+              units, enough for a family). Do this on a computer or phone:
+            </div>
+            <ol class="hint" style="padding-left: 20px; line-height: 1.6">
+              <li>
+                Open
+                <a
+                  href="https://console.cloud.google.com/projectcreate"
+                  target="_blank"
+                  rel="noopener"
+                  >console.cloud.google.com/projectcreate</a
+                >
+                and sign in with any Google account.
+              </li>
+              <li>
+                Project name: <b>KidTube</b> → <b>Create</b>. Wait a few seconds
+                and make sure the new project is selected at the top.
+              </li>
+              <li>
+                Open
+                <a
+                  href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+                  target="_blank"
+                  rel="noopener"
+                  >YouTube Data API v3</a
+                >
+                → press <b>Enable</b>.
+              </li>
+              <li>
+                Open
+                <a
+                  href="https://console.cloud.google.com/apis/credentials"
+                  target="_blank"
+                  rel="noopener"
+                  >Credentials</a
+                >
+                → <b>+ Create credentials</b> → <b>API key</b>.
+              </li>
+              <li>
+                Copy the key (a line like <code>AIzaSy…</code>), paste it into
+                the field above and press <b>Check and save</b>.
+              </li>
+            </ol>
+            <div class="hint">
+              The key is checked right away and stored only on this tablet. No
+              payment card is needed. Optional: in the key settings choose
+              <b>Restrict key</b> → <b>YouTube Data API v3</b>.
+            </div>
+          </details>
+        </div>
+
+        <div class="add-form" style="max-width: 520px; margin-top: 18px">
+          <h3 style="margin-top: 0; font-size: 14px">Collection file</h3>
+          <div class="hint">
+            Download the whole collection (channels, playlists, allowed and
+            blocked videos, settings without the YouTube key) to your computer,
+            or load such a file into this tablet. Loading replaces the current
+            collection; the old one stays in the backups.
+          </div>
+          <div
+            style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px"
+          >
+            <a href="/api/collection/export" download
+              ><button class="primary" type="button">
+                ⬇ Download collection
+              </button></a
+            >
+            <button type="button" id="collectionImportBtn">
+              ⬆ Load from file
+            </button>
+            <input
+              type="file"
+              id="collectionImportFile"
+              accept=".json,application/json"
+              style="display: none"
+            />
+          </div>
+          <div class="message" id="collectionMessage"></div>
         </div>
 
         <div class="add-form" style="max-width: 520px; margin-top: 18px">

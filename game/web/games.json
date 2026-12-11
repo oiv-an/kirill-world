@@ -19,6 +19,78 @@
     "en": "puzzles"
   },
   {
+    "id": "coloring",
+    "title": "Раскраски",
+    "say": "Раскраски",
+    "url": "/games/coloring/",
+    "emoji": "🖍️",
+    "color": "#f3e0ff",
+    "en": "coloring"
+  },
+  {
+    "id": "dots",
+    "title": "Точки",
+    "say": "Соедини точки",
+    "url": "/games/dots/",
+    "emoji": "✏️",
+    "color": "#e0f7ff",
+    "en": "connect the dots"
+  },
+  {
+    "id": "busy",
+    "title": "Бизиборд",
+    "say": "Бизиборд",
+    "url": "/games/busy/",
+    "emoji": "🎛️",
+    "color": "#ffe6d5",
+    "en": "busy board"
+  },
+  {
+    "id": "sort",
+    "title": "Цвета",
+    "say": "Разложи по цветам",
+    "url": "/games/sort/",
+    "emoji": "🧺",
+    "color": "#e6f9e6",
+    "en": "sort by color"
+  },
+  {
+    "id": "piano",
+    "title": "Пианино",
+    "say": "Пианино",
+    "url": "/games/piano/",
+    "emoji": "🎹",
+    "color": "#e8e6ff",
+    "en": "piano"
+  },
+  {
+    "id": "music",
+    "title": "Музыка",
+    "say": "Музыка",
+    "url": "/games/music/",
+    "emoji": "🎸",
+    "color": "#fff0c2",
+    "en": "music"
+  },
+  {
+    "id": "sounds",
+    "title": "Звуки",
+    "say": "Кто как звучит",
+    "url": "/games/sounds/",
+    "emoji": "🔊",
+    "color": "#e3f6ea",
+    "en": "sounds"
+  },
+  {
+    "id": "learn",
+    "title": "Учимся",
+    "say": "Учимся",
+    "url": "/games/learn/",
+    "emoji": "🔢",
+    "color": "#fff0d6",
+    "en": "let us learn"
+  },
+  {
     "id": "race",
     "title": "Гонки",
     "say": "Гонки",
@@ -35,6 +107,15 @@
     "emoji": "🧰",
     "color": "#ffe3c7",
     "en": "workshop"
+  },
+  {
+    "id": "carwash",
+    "title": "Мойка",
+    "say": "Автомойка",
+    "url": "/games/carwash/",
+    "emoji": "🚿",
+    "color": "#dff3ff",
+    "en": "car wash"
   },
   {
     "id": "collection",

@@ -170,6 +170,8 @@
     o.start(t);
     o.stop(t + dur + 0.05);
   }
+  kw.tone = tone;
+  kw.slide = slide;
   kw.sound = {
     pick: () => slide(420, 640, 0.12, "sine", 0.18),
     snap: () => {
@@ -211,6 +213,47 @@
       );
     },
   };
+  // Real sound effects from /sounds/<path>.mp3 (e.g. kw.sfx("animals/dog")). One clip at a time:
+  // a new sfx cuts the previous one so fast tapping does not pile up noise.
+  const sfxCache = {};
+  let sfxNow = null;
+  kw.sfx = (name, vol) => {
+    let a = sfxCache[name];
+    if (!a) {
+      a = sfxCache[name] = new Audio("/sounds/" + name + ".mp3");
+      a.preload = "auto";
+    }
+    if (sfxNow && sfxNow !== a && !sfxNow.paused) {
+      try {
+        sfxNow.pause();
+      } catch (e) {}
+    }
+    sfxNow = a;
+    a.volume = vol == null ? 1 : vol;
+    try {
+      a.currentTime = 0;
+    } catch (e) {}
+    return a.play().then(
+      () => true,
+      () => false,
+    );
+  };
+  kw.stopSfx = () => {
+    if (sfxNow) {
+      try {
+        sfxNow.pause();
+      } catch (e) {}
+    }
+  };
+  // Preload a list of sfx names (call on game start).
+  kw.preloadSfx = (names) =>
+    names.forEach((n) => {
+      if (!sfxCache[n]) {
+        const a = (sfxCache[n] = new Audio("/sounds/" + n + ".mp3"));
+        a.preload = "auto";
+      }
+    });
+
   // Unlock audio on first touch (Android WebView requires a gesture sometimes).
   window.addEventListener("pointerdown", () => audio(), {
     once: true,

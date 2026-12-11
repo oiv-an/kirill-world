@@ -1,0 +1,153 @@
+#modes {
+  position: fixed;
+  left: 1.5vh;
+  top: 16vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  z-index: 20;
+}
+.mode {
+  width: 13vh;
+  height: 13vh;
+  border-radius: 3vh;
+  background: #fff;
+  font-size: 8vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0.7vh 0 rgba(35, 64, 92, 0.15);
+  border: 0.6vh solid transparent;
+}
+.mode.on {
+  border-color: #ffb020;
+  background: #fff6dc;
+}
+#stage {
+  position: absolute;
+  left: 17vh;
+  right: 2vh;
+  top: 2vh;
+  bottom: 2vh;
+}
+/* instruments */
+.inst-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5vh;
+  justify-content: center;
+  align-content: center;
+}
+.inst {
+  width: 25vh;
+  height: 25vh;
+  border-radius: 4vh;
+  background: var(--c);
+  box-shadow: 0 1vh 0 rgba(35, 64, 92, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16vh;
+  touch-action: none;
+}
+.inst.play {
+  animation: wiggle 0.45s ease-in-out 3;
+}
+@keyframes wiggle {
+  25% {
+    transform: rotate(-9deg) scale(1.08);
+  }
+  75% {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+/* small keys */
+.pick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1vh;
+  height: 15vh;
+  display: flex;
+  gap: 2vh;
+  justify-content: center;
+}
+.pk {
+  width: 14vh;
+  height: 14vh;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 8vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0.7vh 0 rgba(35, 64, 92, 0.15);
+  border: 0.6vh solid transparent;
+}
+.pk.on {
+  border-color: #ffb020;
+  background: #fff6dc;
+  transform: scale(1.1);
+}
+.mkeys {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20vh;
+  bottom: 2vh;
+  display: flex;
+  gap: 1.4vh;
+}
+.mkey {
+  flex: 1;
+  border-radius: 2vh 2vh 4vh 4vh;
+  background: linear-gradient(#fff 0 7%, var(--c) 7%);
+  box-shadow: 0 1.6vh 0 color-mix(in srgb, var(--c) 70%, #000);
+  touch-action: none;
+}
+.mkey.hit,
+.mpad.hit {
+  animation: hit 0.3s;
+}
+@keyframes hit {
+  30% {
+    transform: translateY(1.2vh) scale(0.97);
+    filter: brightness(1.3);
+  }
+}
+/* magic */
+.magic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 3vh;
+  padding: 2vh;
+}
+.mpad {
+  border-radius: 6vh;
+  background: radial-gradient(circle at 35% 30%, #fff8 0 15%, var(--c) 60%);
+  box-shadow: 0 1.4vh 0 color-mix(in srgb, var(--c) 65%, #000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18vh;
+  touch-action: none;
+}
+.fly {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  font-size: 9vh;
+  pointer-events: none;
+  z-index: 60;
+  animation: fly 1.4s ease-out forwards;
+}
+@keyframes fly {
+  to {
+    transform: translate(-50%, -28vh) scale(1.5);
+    opacity: 0;
+  }
+}

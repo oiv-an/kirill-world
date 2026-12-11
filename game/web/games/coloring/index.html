@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>Раскраски</title>
+    <link rel="stylesheet" href="/common.css" />
+    <link rel="stylesheet" href="coloring.css" />
+  </head>
+  <body>
+    <div class="home-btn" id="homeBtn">🏠</div>
+
+    <!-- Page picker -->
+    <section id="picker">
+      <div class="tabs" id="tabs"></div>
+      <div class="pick-grid" id="pickGrid"></div>
+    </section>
+
+    <!-- Coloring -->
+    <section id="paint" hidden>
+      <div id="tools">
+        <div class="tool" data-mode="fill">🪣</div>
+        <div class="tool" data-mode="brush">🖌️</div>
+        <div class="tool" data-mode="sticker">⭐</div>
+        <div class="tool small" id="undoBtn">↩️</div>
+        <div class="tool small" id="doneBtn">✅</div>
+      </div>
+      <div id="canvasBox">
+        <canvas id="color"></canvas>
+        <canvas id="lines"></canvas>
+      </div>
+      <div id="palette"></div>
+    </section>
+
+    <script src="/kw.js"></script>
+    <script src="coloring.js"></script>
+  </body>
+</html>

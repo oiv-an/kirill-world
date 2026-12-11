@@ -28,12 +28,39 @@ android {
         buildConfigField("String", "YOUTUBE_API_KEY", "\"${ytKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
+    // Release signing: Ivan's single Android key. Read from git-ignored android/key.properties
+    // or the local env file; nothing secret is stored in the repo. No key = release build fails.
+    val signProps = mutableMapOf<String, String>()
+    listOf(
+        rootProject.file("key.properties"),
+        rootProject.file(System.getProperty("user.home") + "/.config/ivol/signing/ivol-android.env"),
+    ).firstOrNull { it.isFile }?.readLines()?.forEach { line ->
+        val i = line.indexOf('=')
+        if (i > 0 && !line.trimStart().startsWith("#")) {
+            signProps[line.substring(0, i).trim().removePrefix("export ")] = line.substring(i + 1).trim().trim('"', '\'')
+        }
+    }
+    val releaseStore = signProps["IVOL_ANDROID_STORE_FILE"]
+    if (releaseStore != null) {
+        signingConfigs.create("release") {
+            storeFile = rootProject.file(releaseStore)
+            storePassword = signProps["IVOL_ANDROID_STORE_PASSWORD"]
+            keyAlias = signProps["IVOL_ANDROID_KEY_ALIAS"]
+            keyPassword = signProps["IVOL_ANDROID_KEY_PASSWORD"]
+        }
+    }
+
     buildTypes {
         release {
+            // Public build: never bake the owner's YouTube key (parents enter their own in the panel)
+            // and lock live game push with a random token nobody knows.
+            buildConfigField("String", "YOUTUBE_API_KEY", "\"\"")
+            buildConfigField("String", "KW_TOKEN", "\"rel${System.nanoTime()}x${(Math.random() * 1e15).toLong()}\"")
             isMinifyEnabled = false
-            // Signed with the debug key: the app is installed only on our own tablet
-            // and is not published to the Play Store
-            signingConfig = signingConfigs.getByName("debug")
+            // Public APK: signed with the release key only (no silent debug signing).
+            // Ivan's own tablet keeps debug builds (device owner app; a signer change needs reinstall).
+            // Without android/key.properties (IVOL_ANDROID_* values) the APK stays unsigned.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -106,6 +133,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
+    // QR code for the "set up KidTube" screen (parent panel link)
+    implementation("com.google.zxing:core:3.5.3")
 
     // Built-in web server: parent panel + WebSocket right on the tablet
     val ktor = "2.3.12"

@@ -1,0 +1,104 @@
+#modes {
+  position: fixed;
+  left: 1.5vh;
+  top: 16vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  z-index: 20;
+}
+.mode {
+  width: 11vh;
+  height: 11vh;
+  border-radius: 2.5vh;
+  background: #fff;
+  font-size: 6vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0.7vh 0 rgba(35, 64, 92, 0.15);
+  border: 0.5vh solid transparent;
+}
+.mode.on {
+  border-color: #ffb020;
+  background: #fff6dc;
+}
+#stage {
+  position: absolute;
+  left: 15vh;
+  right: 3vh;
+  top: 2vh;
+  height: 34vh;
+}
+#show {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+#show .big {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20vh;
+  animation: pop 0.4s ease-out;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.3);
+  }
+}
+.note {
+  position: absolute;
+  bottom: 0;
+  font-size: 10vh;
+  animation: rise 1.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rise {
+  to {
+    transform: translateY(-26vh) scale(1.4);
+    opacity: 0;
+  }
+}
+#keys {
+  position: absolute;
+  left: 15vh;
+  right: 3vh;
+  bottom: 3vh;
+  top: 38vh;
+  display: flex;
+  gap: 1.2vh;
+}
+.key {
+  flex: 1;
+  border-radius: 1.5vh 1.5vh 4vh 4vh;
+  background: linear-gradient(#fff 0 6%, var(--c) 6%);
+  box-shadow:
+    0 1.6vh 0 color-mix(in srgb, var(--c) 70%, #000),
+    inset 0 -2vh 0 rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4vh;
+  font-size: 9vh;
+  touch-action: none;
+  user-select: none;
+}
+.key.hit {
+  animation: hit 0.3s;
+}
+@keyframes hit {
+  30% {
+    transform: translateY(1.4vh);
+    box-shadow: 0 0.2vh 0 color-mix(in srgb, var(--c) 70%, #000);
+    filter: brightness(1.25);
+  }
+}
+.key.demo {
+  filter: brightness(1.35);
+  box-shadow:
+    0 0 5vh 1vh var(--c),
+    0 1.6vh 0 color-mix(in srgb, var(--c) 70%, #000);
+}

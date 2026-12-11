@@ -6,6 +6,9 @@ game/CURRENT_TASK.md
 .kw-token
 game/.kw-token
 android/local.properties
+android/key.properties
+*.jks
+*.keystore
 
 # Editor & history
 /.ivol/
@@ -37,3 +40,4 @@ game/android/build/
 game/android/app/build/
 *.apk
 *.aab
+game/tools/.animal-src/

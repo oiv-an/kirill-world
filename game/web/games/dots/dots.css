@@ -1,0 +1,112 @@
+[hidden] {
+  display: none !important;
+}
+#board {
+  position: absolute;
+  left: 14vh;
+  right: 2vh;
+  top: 2vh;
+  bottom: 2vh;
+  width: calc(100% - 16vh);
+  height: 96vh;
+  touch-action: none;
+}
+#lvl {
+  position: fixed;
+  left: 50%;
+  top: 0.6vh;
+  transform: translateX(-50%);
+  font-size: 3.6vh;
+  pointer-events: none;
+  z-index: 50;
+}
+.ghost {
+  fill: none;
+  stroke: rgba(35, 64, 92, 0.18);
+  stroke-width: 10;
+  stroke-dasharray: 18 22;
+  stroke-linejoin: round;
+}
+.fill {
+  opacity: 0;
+  transition: opacity 0.8s;
+  stroke: #23405c;
+  stroke-width: 14;
+  stroke-linejoin: round;
+}
+.fill.show {
+  opacity: 1;
+}
+.seg {
+  stroke: #23405c;
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+.rubber {
+  stroke: rgba(255, 176, 32, 0);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 2 26;
+}
+.rubber.on {
+  stroke: #ffb020;
+}
+.dot circle {
+  fill: #fff;
+  stroke: #23405c;
+  stroke-width: 8;
+}
+.dot text {
+  text-anchor: middle;
+  font-weight: 800;
+  fill: #23405c;
+  font-family: system-ui, sans-serif;
+  pointer-events: none;
+}
+.dot.done circle {
+  fill: #9ee6a8;
+}
+.dot.next circle {
+  fill: #ffd640;
+  animation: pulse 0.9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pulse {
+  to {
+    transform: scale(1.25);
+  }
+}
+.emoji {
+  font-size: 260px;
+  text-anchor: middle;
+  animation: pop 0.6s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+#hand {
+  position: fixed;
+  font-size: 9vh;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    left 1.6s ease-in-out,
+    top 1.6s ease-in-out,
+    opacity 0.3s;
+  z-index: 40;
+  margin: -1vh 0 0 -3vh;
+}
+#hand.on {
+  opacity: 1;
+}
+#winBar {
+  position: fixed;
+  right: 4vh;
+  bottom: 4vh;
+  z-index: 50;
+}

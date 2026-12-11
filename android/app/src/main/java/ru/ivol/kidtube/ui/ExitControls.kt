@@ -100,7 +100,7 @@ fun PinDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Exit kiosk mode") },
+        title = { Text(tr("Выход из детского режима", "Exit kiosk mode")) },
         text = {
             Column {
                 OutlinedTextField(
@@ -111,7 +111,7 @@ fun PinDialog(
                             error = false
                         }
                     },
-                    label = { Text("PIN code") },
+                    label = { Text(tr("PIN-код", "PIN code")) },
                     singleLine = true,
                     isError = error,
                     visualTransformation = PasswordVisualTransformation(),
@@ -122,7 +122,7 @@ fun PinDialog(
                 )
                 if (error) {
                     Spacer(Modifier.height(8.dp))
-                    Text("Wrong code", color = Color(0xFFFF5C5C))
+                    Text(tr("Неверный код", "Wrong code"), color = Color(0xFFFF5C5C))
                 }
             }
         },
@@ -132,11 +132,11 @@ fun PinDialog(
                     if (ru.ivol.kidtube.ParentPin.check(pin)) onSuccess() else error = true
                 }
             ) {
-                Text("Exit")
+                Text(tr("Выйти", "Exit"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(tr("Отмена", "Cancel")) }
         },
     )
 }

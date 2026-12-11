@@ -70,6 +70,8 @@ data class StoredSettings(
     var youtubeApiKey: String = "",
     /** random = whole allowed catalog, playlist = regular feed. */
     var feedMode: String = "playlist",
+    /** Child screen language: "ru" or "en". */
+    var childLanguage: String = "ru",
 )
 
 @Serializable

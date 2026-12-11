@@ -137,6 +137,13 @@ class CollectionStore(val context: Context) {
         }.onFailure { Log.e(TAG, "Autosave not written", it) }
     }
 
+    /** Current collection for the panel "Download collection" button: the YouTube key is stripped. */
+    fun exportBytes(): ByteArray? = synchronized(lock) {
+        if (isEmpty(data)) return null
+        val copy = data.copy(settings = data.settings.copy(youtubeApiKey = ""))
+        json.encodeToString(CollectionData.serializer(), copy).toByteArray()
+    }
+
     /** Autosave bytes for download ("Download backup" button, Mac script). Created if missing. */
     fun autosaveBytes(): ByteArray? = synchronized(lock) {
         if (!autosave.isFile || autosave.length() == 0L) {
@@ -187,6 +194,8 @@ class CollectionStore(val context: Context) {
             backupDir.mkdirs()
             file.copyTo(File(backupDir, "before-import-${System.currentTimeMillis()}.json"), true)
         }
+        // Files from other tablets / exports have no key: keep this tablet's key.
+        if (d.settings.youtubeApiKey.isBlank()) d.settings.youtubeApiKey = data.settings.youtubeApiKey
         data = d
         data.version++
         save()
@@ -201,6 +210,7 @@ class CollectionStore(val context: Context) {
             } ?: return null
             parse(f) ?: return null
         }
+        if (restored.settings.youtubeApiKey.isBlank()) restored.settings.youtubeApiKey = data.settings.youtubeApiKey
         data = restored
         data.version++
         save()

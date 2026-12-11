@@ -1,0 +1,44 @@
+Sound recordings from Wikimedia Commons (group/id | file | license | author | source):
+dog | Barking of a dog.ogg | CC BY-SA 3.0 | Amada44 | https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg
+cat | Meow.ogg | CC BY-SA 3.0 | Dcrosby (en.wikipedia) | https://commons.wikimedia.org/wiki/File:Meow.ogg
+cow | Single Cow Moo.ogg | CC BY-SA 4.0 | MichaeltheFox8621 | https://commons.wikimedia.org/wiki/File%3ASingle%20Cow%20Moo.ogg
+frog | Single Frog Croak.oga | CC BY-SA 4.0 | MichaeltheFox8621 | https://commons.wikimedia.org/wiki/File%3ASingle%20Frog%20Croak.oga
+pig | Mudchute pig 1.ogg | CC BY-SA 3.0 | Secretlondon | https://commons.wikimedia.org/wiki/File%3AMudchute%20pig%201.ogg
+hen | Hen announcing shes lain an egg.ogg | Public domain | alys | https://commons.wikimedia.org/wiki/File%3AHen%20announcing%20shes%20lain%20an%20egg.ogg
+duck | Pekin duck & mallard.ogg | CC BY-SA 4.0 | WaderClub | https://commons.wikimedia.org/wiki/File%3APekin%20duck%20%26%20mallard.ogg
+sheep | Sheep bleat.ogg | CC0 | Eviatar Bach | https://commons.wikimedia.org/wiki/File%3ASheep%20bleat.ogg
+animals/horse | Wiehern.ogg | Public domain | Hü. | https://commons.wikimedia.org/wiki/File:Wiehern.ogg
+animals/goat | Herd of goats bleating.ogg | Public domain | stephan | https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg
+animals/rooster | Medium rooster crowing.ogg | Public domain | alys | https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg
+animals/elephant | Elephant voice - trumpeting.ogg | CC0 | தகவலுழவன் | https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg
+animals/wolf | Wolf howls.ogg | Public domain |  | https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
+animals/monkey | Brown woolly monkey alarm call.wav | CC BY-SA 4.0 | Kai Medina (Mk170101) | https://commons.wikimedia.org/wiki/File:Brown_woolly_monkey_alarm_call.wav
+animals/turkey | Meleagris gallopavo - Wild Turkey XC136045.ogg | CC BY-SA 3.0 | Jonathon Jongsma | https://commons.wikimedia.org/wiki/File:Meleagris_gallopavo_-_Wild_Turkey_XC136045.ogg
+animals/bear | Bear growl.ogg | CC BY 3.0 | Shizhao | https://commons.wikimedia.org/wiki/File:Bear_growl.ogg
+animals/bee | Bee Buzzing Sound - Animal Sounds.opus | CC BY 3.0 | Free Sounds Library User Spanac | https://commons.wikimedia.org/wiki/File:Bee_Buzzing_Sound_-_Animal_Sounds.opus
+birds/sparrow | Passer domesticus - House Sparrow XC152772.mp3 | CC BY-SA 3.0 | Jonathon Jongsma | https://commons.wikimedia.org/wiki/File:Passer_domesticus_-_House_Sparrow_XC152772.mp3
+birds/crow | Corvus corone - Carrion Crow XC511133.mp3 | CC BY-SA 4.0 | Marie-Lan Taÿ Pamart | https://commons.wikimedia.org/wiki/File:Corvus_corone_-_Carrion_Crow_XC511133.mp3
+birds/owl | Bubo bubo - Eurasian Eagle-Owl XC461330.mp3 | CC BY-SA 4.0 | Mirko Tomasi | https://commons.wikimedia.org/wiki/File:Bubo_bubo_-_Eurasian_Eagle-Owl_XC461330.mp3
+birds/cuckoo | Cuculus canorus - Common Cuckoo XC108332.mp3 | CC BY-SA 4.0 | Alexander Kurthy | https://commons.wikimedia.org/wiki/File:Cuculus_canorus_-_Common_Cuckoo_XC108332.mp3
+birds/seagull | XC707075 - European Herring Gull - Larus argentatus.mp3 | CC0 | Sonothèque ADVL | https://commons.wikimedia.org/wiki/File:XC707075_-_European_Herring_Gull_-_Larus_argentatus.mp3
+birds/woodpecker | Great Spotted Woodpecker drum.ogg | CC BY-SA 3.0 | T.Voekler | https://commons.wikimedia.org/wiki/File:Great_Spotted_Woodpecker_drum.ogg
+birds/nightingale | Nightingale (Luscinia megarhynchos).ogg | CC BY-SA 3.0 | Helical gear | https://commons.wikimedia.org/wiki/File:Nightingale_(Luscinia_megarhynchos).ogg
+birds/magpie | Pica pica - Eurasian Magpie XC432921.mp3 | CC BY-SA 4.0 | Joost van Bruggen | https://commons.wikimedia.org/wiki/File:Pica_pica_-_Eurasian_Magpie_XC432921.mp3
+animals/lion | Lionroar.wav | CC BY 4.0 | Jonathan Growcott, Alex Lobora, Andrew Markham, Charlotte E. Searle, Johan Wahls | https://commons.wikimedia.org/wiki/File:Lionroar.wav
+birds/pigeon | Dove cooing.ogg | Public domain | mary905 | https://commons.wikimedia.org/wiki/File:Dove_cooing.ogg
+birds/swan | Cygnus olor - Mute Swan XC307509.mp3 | CC BY-SA 3.0 | Alexander Kürthy | https://commons.wikimedia.org/wiki/File:Cygnus_olor_-_Mute_Swan_XC307509.mp3
+things/carhorn | Car Horn.wav | CC0 | 15HPanska_Ruttner_Jan | https://commons.wikimedia.org/wiki/File:Car_Horn.wav
+things/train | WWS SteamWhistle.ogg | CC BY 4.0 | Work With Sounds / Konrad Gutkowski | https://commons.wikimedia.org/wiki/File:WWS_SteamWhistle.ogg
+animals/goose | Anser anser - Greylag Goose XC436358.mp3 | CC BY-SA 4.0 | Joost van Bruggen | https://commons.wikimedia.org/wiki/File:Anser_anser_-_Greylag_Goose_XC436358.mp3
+birds/tit | Parus major song.ogg | CC BY-SA 3.0 | Vladimir Yu. Arkhipov, Arkhivov | https://commons.wikimedia.org/wiki/File:Parus_major_song.ogg
+things/phone | Australia ringing tone.ogg | CC BY-SA 4.0 | HandIsNotNookls | https://commons.wikimedia.org/wiki/File:Australia_ringing_tone.ogg
+things/clock | Clock ticking.ogg | Public domain | natalie | https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg
+things/doorbell | Doorbell-old-tring.ogg | Public domain |  | https://commons.wikimedia.org/wiki/File:Doorbell-old-tring.ogg
+things/water | Faucet water into sink.ogg | Public domain | stephan | https://commons.wikimedia.org/wiki/File:Faucet_water_into_sink.ogg
+things/siren | Ambulance Sounds2.wav | CC BY-SA 4.0 | Demircimehmed | https://commons.wikimedia.org/wiki/File:Ambulance_Sounds2.wav
+things/bicyclebell | Bicycle-bell-1.wav | CC0 | Soundscape_Leuphana | https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav
+things/rain | Sound of rain.ogg | CC BY-SA 3.0 | Effib | https://commons.wikimedia.org/wiki/File:Sound_of_rain.ogg
+things/thunder | Thunder 01.ogg | CC BY-SA 4.0 | Amuzujoe | https://commons.wikimedia.org/wiki/File:Thunder_01.ogg
+things/kettle | Kettle whistle.ogg | CC BY-SA 3.0 | Secretlondon | https://commons.wikimedia.org/wiki/File:Kettle_whistle.ogg
+things/knock | Shave and a haircut - Knocking on door.ogg | CC BY-SA 4.0 | Wobuzowatsj | https://commons.wikimedia.org/wiki/File:Shave_and_a_haircut_-_Knocking_on_door.ogg
+things/helicopter | Helicopter flying overhead.wav | Attribution | Doggo19292 | https://commons.wikimedia.org/wiki/File:Helicopter_flying_overhead.wav

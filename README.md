@@ -1,137 +1,126 @@
-# Kirill World (KidTube) — unified kids' cartoons & games kiosk for Android tablets
+# Kid World (KidTube) — a safe cartoons & games kiosk for Android tablets
 
-Everything lives inside a single locked Android app on the tablet: the child hub (**cartoons + offline games**) plus a built-in Ktor web server with the parent panel and Wi-Fi live updates.
-From your computer you only need a browser.
+One Android app turns a tablet into a locked children's space:
 
-- Parent panel: **http://`<tablet-ip>`:8080** (shown in the tablet notification)
-- Child hub (`game/web/index.html`): opens first with **🎬 Cartoons**, **🧩 Puzzles**, **🏎 Racing**, **🔧 Workshop** (18 interactive build/fix scenarios across 4 worlds), and **🖼 Pictures** (20 themes / 420 illustrated cards with voice).
-- Kiosk cartoons mode: feed on the left, YouTube / offline HTML5 player on the right. Pressing `🏠` or system Back returns to the hub without leaving the locked `KioskActivity` window. Exit: hold the floating button for 3 s (or bottom-right corner for 5 s) + parent PIN.
+- **🎬 Cartoons** — only the YouTube channels, playlists and videos a parent has approved. No recommendations, no comments, no search, no Shorts.
+- **🎮 Games** — 13 offline toddler games built in: puzzles, coloring, connect-the-dots, busy board, color sorting, piano, music, real animal/bird/thing sounds, learning (counting, letters, stories), racing, workshop, car wash, picture cards. Bilingual voice (Russian + English).
+- **⏱ Screen time** — daily budget and sessions; "Time is up" screen when it ends.
+- **👨‍👩‍👧 Parent panel** — a web page served by the tablet itself. Open it from any phone or computer on the same Wi-Fi. No cloud, no account, no subscription.
 
-## Floating button and the shared tablet timer
+All data stays on the tablet. The app talks only to YouTube (to play videos and read channel lists with **your own** free API key).
 
-After granting "Display over other apps", a draggable button is visible. Hold it **3 seconds → parent PIN → menu**. The PIN is the current tablet time HHMM (24 h, e.g. 14:37 → 1437); the previous minute is also accepted. The same PIN is used to exit the kiosk.
+> 🇷🇺 **Коротко по-русски.** Приложение превращает планшет в детский киоск: мультики только с разрешённых родителем YouTube-каналов, 13 офлайн-игр для малышей, таймер экранного времени. Управление — с телефона или компьютера через веб-панель, которую раздаёт сам планшет (нужна одна Wi-Fi сеть). Установка: скачайте APK из [Releases](https://github.com/oiv-an/kirill-world/releases), откройте ссылку/QR с экрана планшета, вставьте свой бесплатный ключ YouTube (пошаговая инструкция прямо в панели) и добавьте каналы.
 
-- **15 / 30 / 45 / 60 minutes** or a custom **1–600 minutes**: replaces the remaining time. In KidTube only regular video playback uses time. Pause, buffering, stop, the home screen and a turned-off screen do not. Open third-party apps (including games) use time even without touches.
-- **"Set up game tracking"** in the parent menu: grant KidTube Android usage access once. Without it KidTube video is still tracked, but third-party games are not; a warning is shown in the menu. After the PIN the shield is lifted for at most 2 minutes for setup; the budget does not change. Game/home switching is detected in about a second; system settings and Android UI are excluded. Pauses inside third-party apps are not detected.
-- **"Add 15 minutes"**: always increases the available time, even after the day is used up; raises the daily budget if needed. The no-timer mode was removed. Music from KidTube music playlists (including paused) does not use time, but an open third-party game is counted regardless of music. Third-party music is not detected automatically.
-- **"Lock touches"**: a transparent shield, playback continues. Separate from the timer. The button and PIN entry stay available; entering again lets you restore touches. Releases by itself after 1 minute.
-- When time is up, an opaque "Time is up" screen appears. Extension on the tablet only after the PIN; time can also be granted from the trusted web panel. Foreign audio is not stopped automatically. The child can press "Continue for 10:00 more" up to 3 times a day.
-- Mode, remaining time, button position and the local lock are persisted. While the device is off or the service is not running, time is not used; after a crash the last asynchronous write may be lost.
-- One source of state for the panel, kiosk and overlay: daily usage and the manually granted session remainder. Both counters stop on video pause and the home screen. When the session or budget runs out, touches are locked. A parent grant extends the budget when needed. Watched-video tracking and feed batches are unaffected.
-- The old three-finger gesture and the notification action open PIN entry; they do not remove protection. The menu closes after a minute or when the screen turns off; five wrong PINs cause a 30-second pause.
-- Local mode does not depend on the panel connection. Only the remote touch lock has a safety net: 60 seconds without a panel heartbeat removes it, but not the local lock or an expired timer.
+## Quick start
 
-This is **not a strict system kiosk**: Android may hide overlays in protected windows; the system shade, navigation and force-stop remain limitations of regular app permissions.
+1. **Download** `KidWorld-<version>.apk` from [Releases](https://github.com/oiv-an/kirill-world/releases) on the tablet and install it (Android 8.0+; allow "install unknown apps" when asked). A 10" tablet in landscape is recommended.
+2. **Open the app.** With an empty library it shows a **QR code and a link** like `http://192.168.x.x:8080`.
+3. **Open that link** on your phone or computer (same Wi-Fi as the tablet). This is the parent panel.
+4. **Settings → YouTube API key.** Follow the built-in 5-step guide (Google Cloud → enable *YouTube Data API v3* → create an API key → paste). The key is checked and stored only on the tablet. It is free; the daily quota (10 000 units) is plenty for a family.
+5. **Sources** → paste links to channels / playlists / videos you allow → **Refresh**.
+6. Optionally set the **daily budget**, **session length** and **child screen language** (Русский / English) in Settings.
 
-## Panel features
+The app ships with a starter collection of Russian kids' channels; remove or replace it on the Sources tab.
 
-- **Sources**: YouTube channels, playlists, single videos (by link). New videos are fetched only with the "Refresh" button (per source or all), to save YouTube API quota. Each source in the list has a **"Disable / Enable"** button: no need to open it, no confirmation, no video deletion. Disabled sources stay in place with a clear mark; their videos are hidden from the child feed, random mode and playlists, including duplicates in other sources. The child finishes the current video. Re-enabling keeps the previous per-video moderation.
-- **Playlists**: custom selections, reordered by dragging. The "show now" checkbox: the child sees only checked playlists. No checkboxes: the whole collection.
-- **All videos / Pending approval / Problems**: moderation. Click a thumbnail to open the video on YouTube on the Mac.
-- **Remote**: watch time (session: start / +15 minutes / end), play/pause/next, play a video on the tablet.
-- **Settings**: switch lock after picking a video (sec), sorting, YouTube API key.
-- **Tablet battery**: percentage and charging status in the header next to "tablet online", on all tabs. At ≤20% without charging there is a warning (blinking favicon and tab title), at ≤10% it is red. If the cable is plugged in but not charging, the warning stays. Updated every 15 seconds regardless of the kiosk; on connection loss or no fresh data for more than 45 seconds the old percentage is hidden. The warning does not stop playback.
-- **"💾 Download backup"**: downloads the collection autosave (`kidtube-YYYY-MM-DD.json`).
+## Locking the tablet (recommended)
 
-For the child: only the floating button shows remaining time; the kiosk shows warnings at 15/10/5/1 min and "Time is up" at the end. Videos resume where they stopped.
-
-Each new day (tablet time) resets daily usage and additions. The base budget is kept, but access does not open by itself: the parent grants a new session. If "no daily limit" was set before, migration sets a 180-minute budget; this is not a hard cap for parent additions.
-
-## Video batches and watched videos
-
-In **"Sources"** set the **"Batch"** field, e.g. **10**; it saves automatically. This limits the child feed, not the number of videos loaded from YouTube. Allowed values: **1–1000** (0 is not allowed).
-
-- A batch is fixed: after watching three of ten, seven remain. A new batch appears when the current one is used up. Hidden/unavailable videos do not delay it. Changing the size starts a new batch from unwatched videos.
-- Watched videos are excluded from the child feed, random mode and video playlists, including duplicates. Old "finished" marks are kept.
-- A view counts after **90% of unique played seconds**, based on short sequential player messages. Opening, pausing, seeking to the end and replaying one fragment do not count as a full view. The current video can be finished even though it is already removed from the choice.
-- Batches and progress are stored on the tablet. Partial progress is written every 10 seconds and on pause/video change/disconnect; on sudden power loss the last seconds may be lost.
-- The parent **"Watched"** tab lists watched videos of the current collection with **"Return to queue"**. Returning removes the watched mark, but not blocks or moderation. There is no automatic second round: when new available videos run out, add more or return selected ones.
-- New batches follow the sort setting. With active video playlists, batches are picked from their videos; in random mode, from approved ones. Music is not counted as watching and is not limited by child batches.
-- The child feed is shuffled so that two videos of the same channel are not adjacent when possible.
-
-## Music without using time
-
-On the **"Playlists"** tab choose the **"♫ Music"** type when creating, or change the type of an existing playlist. In the add field you can paste a single video, a **whole channel** (including an @handle/videos address) or a **YouTube playlist**. All videos available through the YouTube API are added without duplicates; Shorts are excluded, private/deleted videos may not be returned by the API. Music import keeps only tracks of 30 minutes or longer. A large channel may take several minutes. This is a one-time import: paste the link again to add new uploads. Works for the "Video" type too. The "+ to playlist" button in the catalog is also available. **"Play music"** starts the queue on the tablet; "To tablet" on a track starts from that place in the queue.
-
-- Music tracks are hidden from the child in all selections and random mode, even if present in a video playlist.
-- Only the parent controls music: pause, resume, next/previous, volume and stop via the remote. The tablet shows a music screen without child controls.
-- The top card has a seek bar with position/duration and a "From start" (0:00) button for music and video. Seeking does not add watch minutes. Without a connection or known duration the control is unavailable.
-- Music does not use session minutes or the daily limit and does not add to watch statistics. It is available even when cartoon time is over. The nightly day reset still applies; access does not resume automatically.
-- To return to cartoons, stop the music or start a regular video from the panel (header button "▶ Back to video"): the saved remainder is used again while the tablet is in use. The end of the music queue does not start cartoons by itself.
-- This is playback inside the open KidTube, not a separate background audio player: minimizing the app pauses the music. After a restart music does not start by itself. During music the screen dims to 5% after 30 s idle; the first touch only restores brightness.
-
-## Offline cartoons (no internet)
-
-- Panel tab **"⬇ Offline"**: paste a YouTube video or playlist link and press **"⬇ Download"**, or press **"⬇ Offline"** on any video card (All videos, source detail, playlists).
-- The Mac downloader must be running: `node scripts/offline-worker.mjs [tablet IP]`. It polls the tablet queue, downloads with `yt-dlp` (max 720p, h264/aac mp4) into `offline-cache/` and uploads mp4 + thumbnail to the tablet. The tab shows whether the downloader is running, the queue with progress and free space.
-- Files live in the app's external files dir (`Android/data/ru.ivol.kidtube/files/offline`). In the child feed they are the first group **"📥 Offline cartoons"** and play through a local HTML5 player (no YouTube needed). Timer rules apply as for normal videos; offline videos auto-advance only to other offline videos.
-
-## Collection safety
-
-- `collection.json` is written with fsync; the previous intact version goes to `collection.json.bak`; daily copies are kept for 14 days in `collection-backups/`. A corrupted or empty file is recovered automatically from the copies.
-- `collection-autosave.json` is rewritten only when something is added (source, playlist, playlist videos) or when it is missing.
-- Local copy on the Mac: `scripts/pull-backup.sh [IP]` saves `backups/kidtube-collection.json`.
-- Restore: `curl -X POST --data-binary @backups/kidtube-collection.json http://192.168.1.124:8080/api/backups/import`
-
-## Build and install
-
-JDK 17 is required (25 does not work).
+Without extra setup the app uses Android **screen pinning** and an overlay button, which a determined child may get around. For a real kiosk make the app the **device owner** once (requires a computer with `adb`, and the tablet must have **no Google/other accounts** added while you run it):
 
 ```sh
-cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home gradle assembleDebug --console=plain
+adb install KidWorld-<version>.apk
+adb shell dpm set-device-owner ru.ivol.kidtube/.kiosk.KioskDeviceAdminReceiver
 ```
 
-First install over USB:
+Then the status bar, home and recents are blocked, and only the built-in games can be opened.
+
+**Leaving the kiosk (parent):** hold the floating button for 3 s (or the bottom-right corner for 5 s) and enter the PIN = **current tablet time HHMM** (24 h, e.g. 14:37 → `1437`; the previous minute also works).
+
+To remove device owner later: exit the kiosk and run `adb shell dpm remove-active-admin ru.ivol.kidtube/.kiosk.KioskDeviceAdminReceiver`, or factory-reset.
+
+## Parent panel
+
+| Tab                                 | What it does                                                                                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sources**                         | Add YouTube channels, playlists, single videos. Refresh on demand (saves API quota). Disable/enable a source without deleting it. "Batch" = how many new videos the child sees at once. |
+| **Playlists**                       | Your own selections, drag to reorder. Tick "show now" to limit the child to them. **♫ Music** playlists play without using screen time.                                                 |
+| **Pending / All videos / Problems** | Approve or block individual videos.                                                                                                                                                     |
+| **Watched**                         | Videos the child has finished (90% watched); return any to the queue.                                                                                                                   |
+| **⬇ Offline**                       | Queue videos for offline viewing (needs the optional downloader on a computer, see below).                                                                                              |
+| **Remote**                          | Start/stop a session, add time, play/pause/next, play a specific video, open games.                                                                                                     |
+| **History**                         | What was watched and for how long.                                                                                                                                                      |
+| **Settings**                        | Child screen language, feed order, switch lock, daily budget, session length, **YouTube API key**, **Download / Load collection file**.                                                 |
+
+The panel header shows tablet battery and connection status.
+
+### Screen time rules
+
+- Video playback and open games use time; pause, the hub screen, music playlists and a turned-off screen do not.
+- Each day (tablet time) resets usage; a new session is started by the parent.
+- Warnings at 15/10/5/1 minutes, then an opaque "Time is up" screen. The child may press "10 more minutes" up to 3 times a day.
+- With **usage access** granted (parent menu → "Set up game tracking") third-party apps are counted too.
+
+### Backups
+
+- The collection is saved with fsync plus a `.bak` copy and 14 daily copies on the tablet; a corrupted file is recovered automatically.
+- **Settings → Download collection** saves everything (sources, playlists, moderation, settings — without the API key) to a JSON file. **Load from file** restores it on the same or another tablet.
+
+## Privacy and security
+
+- No analytics, no accounts, no servers of ours. The parent panel is served on the local network only.
+- The panel has **no password**: anyone on your Wi-Fi can open it. Use it on a home network you trust.
+- Videos play through the official YouTube embedded player (YouTube's own terms and cookies apply).
+
+## Updating
+
+Install a newer APK from Releases over the old one; the collection and settings are kept. Builds published here are signed with the same key, so updates install in place.
+
+## Building from source
+
+Requirements: JDK 17 (newer JDKs fail), Android SDK (compileSdk 34), Gradle.
 
 ```sh
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n ru.ivol.kidtube/.KioskActivity
+cd android
+JAVA_HOME=/path/to/jdk17 gradle assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+JAVA_HOME=/path/to/jdk17 gradle assembleRelease   # unsigned unless a release key is configured
 ```
 
-After that, update the full APK over Wi-Fi (the tablet shows an "Update" button; also available in the parent menu):
+Optional, all git-ignored:
 
-```sh
-scripts/push-update.sh            # or scripts/push-update.sh <tablet IP>
-```
+- `android/key.properties` — release signing: `IVOL_ANDROID_STORE_FILE=/abs/path.jks`, `IVOL_ANDROID_STORE_PASSWORD=…`, `IVOL_ANDROID_KEY_ALIAS=…`, `IVOL_ANDROID_KEY_PASSWORD=…`.
+- `.youtube-api-key` — a key baked into **debug** builds only (release builds never contain a key).
+- `game/.kw-token` — token for live game updates in debug builds.
 
-For instant live updates of HTML/JS/CSS games (`game/web/`) over Wi-Fi without rebuilding the APK (requires a token in `game/.kw-token` matching the build):
+Games (`game/web/`, plain HTML/JS) are copied into the APK at build time.
 
-```sh
-KW_HOST=<tablet IP> node game/tools/kw.mjs push
-```
+### Developer tools
 
-The first time, Android asks to allow the app to "install unknown apps".
+- `scripts/push-update.sh [tablet-ip]` — build a debug APK and send it to the tablet over Wi-Fi (the tablet shows an "Update" button).
+- `KW_HOST=<tablet-ip> node game/tools/kw.mjs push|watch|eval|shot|log` — live-update games without rebuilding.
+- `node scripts/offline-worker.mjs [tablet-ip]` — offline downloader: polls the tablet queue, downloads with `yt-dlp` (≤720p mp4) and uploads files to the tablet.
+- `scripts/pull-backup.sh [tablet-ip]` — save the collection to `backups/`.
+- `tools/wv.cjs` — run JS in the player WebView over adb. Logs: `adb logcat -s KidTubePlayer:I KioskViewModel:W KidTubeUpdate:I`.
+- `game/tools/make-voice.mjs`, `fetch-sounds.mjs`, `trim-sounds.mjs` — asset generation (voice via an OpenAI-compatible TTS proxy, sounds from Wikimedia Commons).
 
-## Optional local secret files (git-ignored)
-
-- `.youtube-api-key` — optional default YouTube Data API v3 key injected into `BuildConfig.YOUTUBE_API_KEY` at build time (can also be configured in the parent panel Settings tab).
-- `game/.kw-token` — shared token for `/api/kw/*` live game push/reload endpoints.
-
-## Debugging
-
-- `tools/wv.cjs` runs JS inside the WebView player over adb: `node tools/wv.cjs '<js>' [shot.png]`
-- `game/tools/kw.mjs` runs `ping`, `push`, `watch`, `eval`, `shot`, `log` over Wi-Fi against the embedded games WebView.
-- `tools/podborka.json` is the original video selection (can be uploaded via `POST /api/sources/batch`).
-- Logs: `adb logcat -s KidTubePlayer:I KioskViewModel:W KidTubeUpdate:I`
-
-## Structure
+## Project structure
 
 ```
-android/                          Android app (Kotlin, Jetpack Compose, Ktor)
+android/                      Android app (Kotlin, Jetpack Compose, Ktor)
   app/src/main/java/ru/ivol/kidtube/
-    KioskActivity.kt, KioskViewModel.kt, ui/   — unified child kiosk (hub + cartoons)
-    games/                                     — embedded games WebView, JS bridge & /api/kw/* live push
-    server/                                    — built-in Ktor server: API, WebSocket, sessions, offline library, auto-update
+    KioskActivity.kt, ui/     child kiosk: hub, cartoons, setup screen, time-up screen
+    games/                    embedded games WebView + local game server
+    kiosk/                    lock task / device owner
+    server/                   built-in web server: REST API, WebSocket, YouTube API, storage, updates
   app/src/main/assets/
-    panel/                                     — parent panel (HTML/JS)
-    player.html                                — YouTube IFrame + local HTML5 offline video player
-    seed-collection.json                       — seed cartoon collection
-game/                             Embedded HTML5 games & assets synced into APK at build time
-  web/                            Hub (index.html, games.json, kw.js) + games (workshop, pictures, race, puzzle)
-  public/                         Shared static game art & themes
-  tools/                          kw.mjs Wi-Fi live push CLI & asset generation utilities
-scripts/push-update.sh            build + upload APK update to the tablet over Wi-Fi
-scripts/offline-worker.mjs        optional yt-dlp downloader worker for offline cartoons
-scripts/pull-backup.sh            download the collection backup
-tools/                            debugging scripts
+    panel/                    parent panel (HTML/JS/CSS)
+    player.html               YouTube IFrame + offline HTML5 player
+    seed-collection.json      starter collection
+game/
+  web/                        games hub (index.html, games.json, kw.js) and games/*
+  public/                     picture cards and themes
+  tools/                      live push CLI and asset generators
+scripts/                      update push, offline downloader, backup
 ```
+
+## License
+
+Code: [MIT](LICENSE). Sound recordings come from Wikimedia Commons under CC0 / public domain / CC BY / CC BY-SA; authors are listed in `game/web/sounds/LICENSES.txt` and `game/web/games/piano/sounds/LICENSES.txt`.

@@ -1,0 +1,8 @@
+dog | Barking of a dog.ogg | CC BY-SA 3.0 | Amada44 | https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg
+cat | Meow.ogg | CC BY-SA 3.0 | Dcrosby (en.wikipedia) | https://commons.wikimedia.org/wiki/File:Meow.ogg
+cow | Single Cow Moo.ogg | CC BY-SA 4.0 | MichaeltheFox8621 | https://commons.wikimedia.org/wiki/File%3ASingle%20Cow%20Moo.ogg
+frog | Single Frog Croak.oga | CC BY-SA 4.0 | MichaeltheFox8621 | https://commons.wikimedia.org/wiki/File%3ASingle%20Frog%20Croak.oga
+pig | Mudchute pig 1.ogg | CC BY-SA 3.0 | Secretlondon | https://commons.wikimedia.org/wiki/File%3AMudchute%20pig%201.ogg
+hen | Hen announcing shes lain an egg.ogg | Public domain | alys | https://commons.wikimedia.org/wiki/File%3AHen%20announcing%20shes%20lain%20an%20egg.ogg
+duck | Pekin duck & mallard.ogg | CC BY-SA 4.0 | WaderClub | https://commons.wikimedia.org/wiki/File%3APekin%20duck%20%26%20mallard.ogg
+sheep | Sheep bleat.ogg | CC0 | Eviatar Bach | https://commons.wikimedia.org/wiki/File%3ASheep%20bleat.ogg

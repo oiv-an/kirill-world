@@ -1,0 +1,244 @@
+#modes {
+  position: fixed;
+  left: 1.5vh;
+  top: 16vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  z-index: 20;
+}
+.mode {
+  width: 11vh;
+  height: 11vh;
+  border-radius: 2.5vh;
+  background: #fff;
+  font-size: 6vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0.7vh 0 rgba(35, 64, 92, 0.15);
+  border: 0.5vh solid transparent;
+}
+.mode.on {
+  border-color: #ffb020;
+  background: #fff6dc;
+}
+#lvl {
+  position: fixed;
+  left: 50%;
+  top: 0.6vh;
+  transform: translateX(-50%);
+  font-size: 3.6vh;
+  pointer-events: none;
+  z-index: 50;
+  color: #23405c;
+}
+#stage {
+  position: absolute;
+  left: 15vh;
+  right: 3vh;
+  top: 5vh;
+  bottom: 3vh;
+}
+
+/* counting */
+.count-num {
+  position: absolute;
+  right: 2vh;
+  top: 0;
+  font-size: 30vh;
+  font-weight: 900;
+  color: #ff9500;
+  text-shadow: 0 1vh 0 rgba(0, 0, 0, 0.12);
+  font-family: system-ui, sans-serif;
+}
+.count-num.pop {
+  animation: pop 0.35s;
+}
+.count-field {
+  position: absolute;
+  left: 0;
+  right: 32vh;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 3vh;
+}
+.obj {
+  width: 20vh;
+  height: 20vh;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 13vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 1vh 0 rgba(35, 64, 92, 0.15);
+  animation: pop 0.4s backwards;
+}
+.obj.on {
+  background: #c9f5d0;
+  transform: scale(1.08);
+}
+.obj.on::after {
+  content: attr(data-n);
+  position: absolute;
+  right: -1vh;
+  top: -1vh;
+  width: 8vh;
+  height: 8vh;
+  border-radius: 50%;
+  background: #ff9500;
+  color: #fff;
+  font-size: 5vh;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, sans-serif;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.2);
+  }
+}
+
+/* letters */
+.letter-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vh;
+}
+.nav {
+  width: 14vh;
+  height: 14vh;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 7vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #23405c;
+  box-shadow: 0 0.8vh 0 rgba(35, 64, 92, 0.15);
+}
+.lc {
+  width: 100vh;
+  height: 86vh;
+  border-radius: 5vh;
+  background: #fff;
+  box-shadow: 0 1.4vh 0 rgba(35, 64, 92, 0.15);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  justify-items: center;
+}
+.big-letter {
+  font-size: 46vh;
+  font-weight: 900;
+  color: #ff3b30;
+  font-family: system-ui, sans-serif;
+  line-height: 1;
+}
+.lpic {
+  font-size: 32vh;
+}
+.lpic.hop {
+  animation: hop 0.6s;
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-6vh) scale(1.1);
+  }
+}
+.lword {
+  grid-column: 1 / 3;
+  font-size: 9vh;
+  color: #23405c;
+  padding-bottom: 4vh;
+  font-family: system-ui, sans-serif;
+}
+.lword b {
+  color: #ff3b30;
+}
+
+/* stories */
+.story-list {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4vh;
+  align-content: center;
+  justify-content: center;
+}
+.story-btn {
+  width: 34vh;
+  height: 38vh;
+  border-radius: 4vh;
+  background: #fff;
+  box-shadow: 0 1.2vh 0 rgba(35, 64, 92, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.5vh;
+  color: #23405c;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+.story-btn .si {
+  font-size: 18vh;
+}
+.page {
+  position: absolute;
+  inset: 0;
+  border-radius: 5vh;
+  background: linear-gradient(#e6f4ff, #fffbe6);
+  box-shadow: 0 1.4vh 0 rgba(35, 64, 92, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3vh 6vh;
+}
+.scene {
+  font-size: 30vh;
+  letter-spacing: 2vh;
+  animation: pop 0.5s;
+}
+.text {
+  font-size: 5.5vh;
+  color: #23405c;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  max-width: 120vh;
+}
+.turn {
+  position: absolute;
+  right: 3vh;
+  bottom: 3vh;
+  width: 16vh;
+  height: 16vh;
+  border-radius: 50%;
+  background: #34c759;
+  color: #fff;
+  font-size: 8vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1vh 0 rgba(0, 0, 0, 0.2);
+  animation: wob 1.2s ease-in-out infinite;
+}
+@keyframes wob {
+  50% {
+    transform: scale(1.08);
+  }
+}

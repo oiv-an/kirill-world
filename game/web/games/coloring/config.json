@@ -1,0 +1,234 @@
+{
+  "cats": [
+    {
+      "id": "tech",
+      "icon": "🚜"
+    },
+    {
+      "id": "animals",
+      "icon": "🐶"
+    },
+    {
+      "id": "things",
+      "icon": "🏠"
+    }
+  ],
+  "pages": [
+    {
+      "id": "excavator",
+      "cat": "tech",
+      "say": "Экскаватор",
+      "en": "excavator"
+    },
+    {
+      "id": "firetruck",
+      "cat": "tech",
+      "say": "Пожарная машина",
+      "en": "fire truck"
+    },
+    {
+      "id": "tractor",
+      "cat": "tech",
+      "say": "Трактор",
+      "en": "tractor"
+    },
+    {
+      "id": "dumptruck",
+      "cat": "tech",
+      "say": "Самосвал",
+      "en": "dump truck"
+    },
+    {
+      "id": "bus",
+      "cat": "tech",
+      "say": "Автобус",
+      "en": "bus"
+    },
+    {
+      "id": "car",
+      "cat": "tech",
+      "say": "Машинка",
+      "en": "car"
+    },
+    {
+      "id": "train",
+      "cat": "tech",
+      "say": "Паровоз",
+      "en": "steam train"
+    },
+    {
+      "id": "airplane",
+      "cat": "tech",
+      "say": "Самолёт",
+      "en": "airplane"
+    },
+    {
+      "id": "helicopter",
+      "cat": "tech",
+      "say": "Вертолёт",
+      "en": "helicopter"
+    },
+    {
+      "id": "rocket",
+      "cat": "tech",
+      "say": "Ракета",
+      "en": "rocket"
+    },
+    {
+      "id": "ship",
+      "cat": "tech",
+      "say": "Кораблик",
+      "en": "boat"
+    },
+    {
+      "id": "crane",
+      "cat": "tech",
+      "say": "Подъёмный кран",
+      "en": "crane"
+    },
+    {
+      "id": "cat",
+      "cat": "animals",
+      "say": "Котёнок",
+      "en": "kitten"
+    },
+    {
+      "id": "dog",
+      "cat": "animals",
+      "say": "Собачка",
+      "en": "puppy"
+    },
+    {
+      "id": "bear",
+      "cat": "animals",
+      "say": "Мишка",
+      "en": "teddy bear"
+    },
+    {
+      "id": "bunny",
+      "cat": "animals",
+      "say": "Зайчик",
+      "en": "bunny"
+    },
+    {
+      "id": "elephant",
+      "cat": "animals",
+      "say": "Слонёнок",
+      "en": "baby elephant"
+    },
+    {
+      "id": "lion",
+      "cat": "animals",
+      "say": "Лев",
+      "en": "lion"
+    },
+    {
+      "id": "fish",
+      "cat": "animals",
+      "say": "Рыбка",
+      "en": "fish"
+    },
+    {
+      "id": "turtle",
+      "cat": "animals",
+      "say": "Черепаха",
+      "en": "turtle"
+    },
+    {
+      "id": "duck",
+      "cat": "animals",
+      "say": "Утёнок",
+      "en": "duckling"
+    },
+    {
+      "id": "owl",
+      "cat": "animals",
+      "say": "Сова",
+      "en": "owl"
+    },
+    {
+      "id": "butterfly",
+      "cat": "animals",
+      "say": "Бабочка",
+      "en": "butterfly"
+    },
+    {
+      "id": "dino",
+      "cat": "animals",
+      "say": "Динозавр",
+      "en": "dinosaur"
+    },
+    {
+      "id": "apple",
+      "cat": "things",
+      "say": "Яблоко",
+      "en": "apple"
+    },
+    {
+      "id": "house",
+      "cat": "things",
+      "say": "Домик",
+      "en": "house"
+    },
+    {
+      "id": "sun",
+      "cat": "things",
+      "say": "Солнышко",
+      "en": "sun"
+    },
+    {
+      "id": "flower",
+      "cat": "things",
+      "say": "Цветок",
+      "en": "flower"
+    },
+    {
+      "id": "balloons",
+      "cat": "things",
+      "say": "Шарики",
+      "en": "balloons"
+    },
+    {
+      "id": "icecream",
+      "cat": "things",
+      "say": "Мороженое",
+      "en": "ice cream"
+    },
+    {
+      "id": "cake",
+      "cat": "things",
+      "say": "Торт",
+      "en": "cake"
+    },
+    {
+      "id": "tree",
+      "cat": "things",
+      "say": "Дерево",
+      "en": "tree"
+    },
+    {
+      "id": "ball",
+      "cat": "things",
+      "say": "Мяч",
+      "en": "ball"
+    },
+    {
+      "id": "star",
+      "cat": "things",
+      "say": "Звёздочка",
+      "en": "star"
+    },
+    {
+      "id": "umbrella",
+      "cat": "things",
+      "say": "Зонтик",
+      "en": "umbrella"
+    },
+    {
+      "id": "castle",
+      "cat": "things",
+      "say": "Замок",
+      "en": "castle"
+    }
+  ]
+}

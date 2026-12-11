@@ -32,6 +32,8 @@ import kotlinx.serialization.json.jsonObject
 import ru.ivol.kidtube.games.kirillWorldRoutes
 import java.time.Duration
 
+private fun maskKey(k: String) = if (k.isBlank()) "" else "…" + k.takeLast(4)
+
 /** Built-in web server: parent panel, REST API and WebSocket. */
 class PanelServer(
     private val context: Context,
@@ -41,6 +43,20 @@ class PanelServer(
     private val actions: PanelActions,
 ) {
     private var engine: ApplicationEngine? = null
+
+    /** Settings for the panel: the key itself never leaves the tablet. */
+    private fun maskedSettings() = store.data.settings.copy(youtubeApiKey = maskKey(store.data.settings.youtubeApiKey))
+
+    private fun youtubeKeyInfo(): Map<String, Any> {
+        val own = store.data.settings.youtubeApiKey
+        val builtIn = KidTubeServerService.DEFAULT_API_KEY.isNotBlank()
+        return mapOf(
+            "set" to (own.isNotBlank() || builtIn),
+            "own" to own.isNotBlank(),
+            "builtIn" to builtIn,
+            "masked" to maskKey(own),
+        )
+    }
 
     fun start(port: Int) {
         engine = embeddedServer(CIO, port = port, host = "0.0.0.0") {
@@ -95,7 +111,8 @@ class PanelServer(
                     call.json(mapOf(
                         "stats" to store.stats(),
                         "sources" to store.visibleSources(),
-                        "settings" to store.data.settings,
+                        "settings" to maskedSettings(),
+                        "youtubeKey" to youtubeKeyInfo(),
                         "tablet" to hub.playerState,
                         "battery" to hub.batteryInfo(),
                         "session" to hub.sessionInfo(),
@@ -243,11 +260,28 @@ class PanelServer(
                     b.s("feedSortOrder")?.takeIf { it == "newest" || it == "oldest" }?.let { st.feedSortOrder = it }
                     b.s("sessionMinutes")?.toIntOrNull()?.takeIf { it in 1..600 }?.let { st.sessionMinutes = it }
                     b.s("switchLockSeconds")?.toIntOrNull()?.let { st.switchLockSeconds = it.coerceIn(0, 3600) }
-                    b.s("youtubeApiKey")?.let { st.youtubeApiKey = it.trim() }
+                    b.s("childLanguage")?.takeIf { it == "ru" || it == "en" }?.let {
+                        st.childLanguage = it
+                        ru.ivol.kidtube.ui.Tr.lang = it
+                    }
                     actions.commit()
                     // The daily limit may have changed: recalculate for the child and the panel right away
                     hub.onSettingsChanged()
-                    call.json(st)
+                    call.json(maskedSettings())
+                }
+
+                // YouTube key: verified with a 1-unit API call before saving; "" removes it
+                post("/api/youtube/key") {
+                    val key = call.body().s("key")?.trim().orEmpty()
+                    if (key.isNotEmpty()) {
+                        if (!Regex("^[A-Za-z0-9_\\-]{20,80}$").matches(key)) {
+                            throw PanelActions.ClientError(400, "This does not look like an API key: it is one line of letters and digits, usually starting with AIza")
+                        }
+                        youtube.verifyKey(key)?.let { throw PanelActions.ClientError(400, it) }
+                    }
+                    store.data.settings.youtubeApiKey = key
+                    actions.commit()
+                    call.json(mapOf("ok" to true, "youtubeKey" to youtubeKeyInfo()))
                 }
 
                 playlistRoutes(store, actions)
@@ -262,6 +296,16 @@ class PanelServer(
                     call.response.headers.append(
                         io.ktor.http.HttpHeaders.ContentDisposition,
                         "attachment; filename=\"kidtube-${java.time.LocalDate.now()}.json\"",
+                    )
+                    call.respondBytes(bytes, ContentType.Application.Json)
+                }
+
+                // "Download collection" button: current data without the YouTube key
+                get("/api/collection/export") {
+                    val bytes = store.exportBytes() ?: throw PanelActions.ClientError(404, "Collection is empty")
+                    call.response.headers.append(
+                        io.ktor.http.HttpHeaders.ContentDisposition,
+                        "attachment; filename=\"kidtube-collection-${java.time.LocalDate.now()}.json\"",
                     )
                     call.respondBytes(bytes, ContentType.Application.Json)
                 }

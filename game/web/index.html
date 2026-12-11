@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
     />
-    <title>Мир Кирилла</title>
+    <title>Мир ребёнка</title>
     <link rel="stylesheet" href="/common.css" />
     <style>
       body {
@@ -21,12 +21,23 @@
       }
       .grid {
         flex: 1;
+        min-height: 0;
         display: flex;
         flex-wrap: wrap;
         gap: 2.5vh;
         justify-content: center;
-        align-content: center;
+        /* 12+ cards do not fit one screen: let the hub scroll vertically. */
+        align-content: safe center;
         padding: 2vh 3vw 6vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        touch-action: pan-y;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .grid::-webkit-scrollbar {
+        display: none;
       }
       .card {
         width: min(36vh, 17vw);
