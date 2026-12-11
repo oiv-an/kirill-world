@@ -11,6 +11,34 @@ All data stays on the tablet. The app talks only to YouTube (to play videos and 
 
 > 🇷🇺 **Коротко по-русски.** Приложение превращает планшет в детский киоск: мультики только с разрешённых родителем YouTube-каналов, 13 офлайн-игр для малышей, таймер экранного времени. Управление — с телефона или компьютера через веб-панель, которую раздаёт сам планшет (нужна одна Wi-Fi сеть). Установка: скачайте APK из [Releases](https://github.com/oiv-an/kirill-world/releases), откройте ссылку/QR с экрана планшета, вставьте свой бесплатный ключ YouTube (пошаговая инструкция прямо в панели) и добавьте каналы.
 
+## Screenshots
+
+**Child hub** — everything starts here: cartoons and games behind big picture buttons.
+
+![Hub](docs/screenshots/hub.jpg)
+
+**Cartoons** — only approved videos; the feed slides out on the left.
+
+| Player                                          | Feed                                        |
+| ----------------------------------------------- | ------------------------------------------- |
+| ![Player](docs/screenshots/cartoons-player.jpg) | ![Feed](docs/screenshots/cartoons-feed.jpg) |
+
+**Games** (offline, voiced in Russian and English)
+
+|                                                                                               |                                                                                                  |                                                                                               |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| ![Puzzles](docs/screenshots/puzzle.jpg) **Puzzles** — 40 pictures, 2×2 → 7×7, hints           | ![Coloring](docs/screenshots/coloring.jpg) **Coloring** — 36 pages, fill / brush / stickers      | ![Dots](docs/screenshots/dots.jpg) **Connect the dots** — 16 shapes                           |
+| ![Busy board](docs/screenshots/busy.jpg) **Busy board** — doors, switches, real animal sounds | ![Sort](docs/screenshots/sort.jpg) **Colors** — sorting by color, 8 levels                       | ![Piano](docs/screenshots/piano.jpg) **Piano** — free play, animals, songs, "repeat after me" |
+| ![Music](docs/screenshots/music.jpg) **Music** — 11 instruments, keys, ✨ magic mode           | ![Sounds](docs/screenshots/sounds.jpg) **Sounds** — 43 real recordings of animals, birds, things | ![Learn](docs/screenshots/learn.jpg) **Learn** — counting, letters, stories                   |
+| ![Race](docs/screenshots/race.jpg) **Racing**                                                 | ![Workshop](docs/screenshots/workshop.jpg) **Workshop** — build & fix scenarios                  | ![Car wash](docs/screenshots/carwash.jpg) **Car wash** — 10 vehicles                          |
+| ![Pictures](docs/screenshots/collection.jpg) **Pictures** — 420 voiced cards in 20 themes     |                                                                                                  |                                                                                               |
+
+**Parent panel** (opens in any browser on the same Wi-Fi)
+
+| Sources                                        | Remote & timer                               | Settings                                         |
+| ---------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| ![Sources](docs/screenshots/panel-sources.jpg) | ![Remote](docs/screenshots/panel-remote.jpg) | ![Settings](docs/screenshots/panel-settings.jpg) |
+
 ## Quick start
 
 1. **Download** `KidWorld-<version>.apk` from [Releases](https://github.com/oiv-an/kirill-world/releases) on the tablet and install it (Android 8.0+; allow "install unknown apps" when asked). A 10" tablet in landscape is recommended.
